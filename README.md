@@ -49,7 +49,7 @@ Entre sus responsabilidades se incluyen:
 
 | # | Integrante | Funcionalidad | Sección |
 |---|-----------|---------------|---------|
-| 1 | Damian Ramírez | Cuerpo Técnico y Estrategia | Mi Equipo |
+| 1 | Damián Ramirez | Cuerpo Técnico y Estrategia | Mi Equipo |
 | 2 | Heber Huayta | Rivales Históricos | Mi Equipo |
 | 3 | Tiziano Flores | Fase de Grupos | El Mundial |
 | 4 | Nayla | Camino del Equipo | El Mundial |
