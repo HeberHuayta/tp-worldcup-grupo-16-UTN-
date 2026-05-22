@@ -54,7 +54,7 @@ Entre sus responsabilidades se incluyen:
 | 3 | Tiziano Flores | Fase de Grupos | El Mundial |
 | 4 | Nayla | Camino del Equipo | El Mundial |
 | 5 | Tiziano Rios | Detalles de Partidos | El Mundial |
-| 6 | Bruno | Estadísticas y Premios | El Mundial |
+| 6 | Bruno Gerardo García | Estadísticas y Premios | El Mundial |
 | 7 | Valentina Villalba | Historial de Mundiales | El Mundial |
 | 8 | Franco Marchegiani | Eventos en Vivo | La Final |
 | 9 | Valentín rubial | Estado del Equipo en la Final | La Final |
