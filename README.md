@@ -51,7 +51,7 @@ Entre sus responsabilidades se incluyen:
 |---|-----------|---------------|---------|
 | 1 | Damián Ramirez | Cuerpo Técnico y Estrategia | Mi Equipo |
 | 2 | Heber A Huayta | Rivales Históricos | Mi Equipo |
-| 3 | Tiziano Flores | Fase de Grupos | El Mundial |
+| 3 | TizianO Flores | Fase de Grupos | El Mundial |
 | 4 | Nayla Guarde | Camino del Equipo | El Mundial |
 | 5 | Tiziano Rios | Detalles de Partidos | El Mundial |
 | 6 | Bruno Gerardo García | Estadísticas y Premios | El Mundial |
