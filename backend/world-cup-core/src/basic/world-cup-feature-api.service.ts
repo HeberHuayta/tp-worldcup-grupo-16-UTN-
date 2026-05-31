@@ -11,6 +11,7 @@ import type {
   TeamStatsApiResponse,
 } from '../world-cup/services/model/simulation-service.interface';
 import { StartFinalResponse } from './model/world-cup-start-final';
+import { Strategy } from './model/world-cup-strategy.types';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -62,6 +63,12 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
 
   public async getCurrentWorldCup(lang?: string): Promise<CurrentWorldCupApiResponse> {
     return this.getEndpointData<CurrentWorldCupApiResponse>('/world-cup/current', {
+      lang: this.resolveLang(lang),
+    });
+  }
+  
+  public async getStrategies(lang?: string): Promise<Strategy[]> {
+    return this.getEndpointData<Strategy[]>('/match/strategies', {
       lang: this.resolveLang(lang),
     });
   }

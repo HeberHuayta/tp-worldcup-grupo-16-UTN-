@@ -13,9 +13,16 @@ export class PlayFinalController extends AbstractController{
   }
 
   @Get('status')
-  @ApiOperation({ summary: 'Obtiene el estado de la final actual / Get the status of the final match' })
+  @ApiOperation({ summary: 'Devuelve el estado de la final actual / Get the status of the final match' })
   async getFinalStatus(): Promise<unknown> {
     const result = await this.playFinalService.getFinalStatus();
+    return this.createOkResponse(result);
+  }
+
+  @Get('strategies')
+  @ApiOperation({ summary: 'Devuelve catálogo de estrategias disponibles / Get the catalog of available strategies' })
+  async getStrategies(): Promise<unknown> {
+    const result = await this.playFinalService.getStrategies();
     return this.createOkResponse(result);
   }
 

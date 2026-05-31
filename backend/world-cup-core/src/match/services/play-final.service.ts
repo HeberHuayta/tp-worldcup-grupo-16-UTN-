@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AdminService } from 'src/admin/admin.service';
 import { StartFinalResponse } from 'src/basic/model/world-cup-start-final';
+import { Strategy } from 'src/basic/model/world-cup-strategy.types';
 import { WorldCupFeatureApiService } from 'src/basic/world-cup-feature-api.service';
 
 @Injectable()
@@ -19,7 +20,6 @@ export class PlayFinalService {
     try{
       // Primero extraemos el estado actual del mundial desde la API
     const currentWorldCup = await this.worldCupApi.getCurrentWorldCup();
-
     // Sacamos solo lo que necesitamos enviar al front (de momento)
     return {
       canStartFinal: currentWorldCup.canStartFinal ?? false,
@@ -34,6 +34,11 @@ export class PlayFinalService {
         matchId: null, 
       };
     }
+  }
+  
+  async getStrategies(): Promise <Strategy[]>{
+      const lang = this.adminService.getCurrentLang();
+      return this.worldCupApi.getStrategies(lang);
   }
 
   async startFinal(): Promise< StartFinalResponse >{
