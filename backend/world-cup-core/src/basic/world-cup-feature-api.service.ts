@@ -10,6 +10,7 @@ import type {
   TeamCatalogApiItem,
   TeamStatsApiResponse,
 } from '../world-cup/services/model/simulation-service.interface';
+import { StartFinalResponse } from './model/world-cup-start-final';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -68,6 +69,20 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
   public async simulateWorldCup(teamId: string, lang?: string): Promise<CurrentWorldCupApiResponse> {
     return this.postEndpointData<CurrentWorldCupApiResponse>('/world-cup/simulate', {
       teamId,
+      lang: this.resolveLang(lang),
+    });
+  }
+
+  public async startFinal(teamId: string, lang?: string): Promise<StartFinalResponse> {
+    return this.postEndpointData<StartFinalResponse>('/match/start-final', {
+      teamId,
+      lang: this.resolveLang(lang),
+    });
+  }
+
+  public async playFinalTurn(selectedOption: number, lang?: string): Promise<StartFinalResponse> {
+    return this.postEndpointData<StartFinalResponse>('/match/play', {
+      selectedOption,
       lang: this.resolveLang(lang),
     });
   }

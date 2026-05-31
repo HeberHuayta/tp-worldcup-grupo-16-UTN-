@@ -1,7 +1,8 @@
 import { Controller, Get, Post, Body } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PlayFinalService } from '../services/play-final.service';
 import { AbstractController } from '../../basic/abstract.controller';
+import { PlayTurnRequest } from './request/play-turn.request';
 
 @ApiTags('final-match')
 @Controller('final-match')
@@ -15,6 +16,22 @@ export class PlayFinalController extends AbstractController{
   @ApiOperation({ summary: 'Obtiene el estado de la final actual / Get the status of the final match' })
   async getFinalStatus(): Promise<unknown> {
     const result = await this.playFinalService.getFinalStatus();
+    return this.createOkResponse(result);
+  }
+
+  @Post('start')
+  @ApiOperation({ summary: 'Inicia la final si es posible / Start the final match if possible' })
+  async startFinal(): Promise<unknown> {
+    const result = await this.playFinalService.startFinal();
+    return this.createOkResponse(result);
+  }
+
+  @Post('play')
+  @ApiOperation({ summary: 'Ejecuta un turno de la final / Play a turn of the final match' })
+  @ApiBody({type: PlayTurnRequest})
+  async playFinalTurn(@Body() body: PlayTurnRequest): Promise<unknown> {
+    
+    const result = await this.playFinalService.playFinalTurn(body.selectedOption);
     return this.createOkResponse(result);
   }
 }

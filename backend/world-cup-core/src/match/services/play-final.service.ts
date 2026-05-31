@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AdminService } from 'src/admin/admin.service';
+import { StartFinalResponse } from 'src/basic/model/world-cup-start-final';
 import { WorldCupFeatureApiService } from 'src/basic/world-cup-feature-api.service';
 
 @Injectable()
@@ -33,6 +34,23 @@ export class PlayFinalService {
         matchId: null, 
       };
     }
-    
   }
+
+  async startFinal(): Promise< StartFinalResponse >{
+    const teamId = this.adminService.getCurrentTeamId();
+    const lang = this.adminService.getCurrentLang();
+
+    // Llamada a WorldCupAPI con los datos desde el .env & la acción del front
+    const response = await this.worldCupApi.startFinal(teamId, lang);
+
+    return response;
+  } 
+
+  async playFinalTurn(selectedOption: number): Promise<StartFinalResponse> {
+    const lang = this.adminService.getCurrentLang();
+      console.log('Lang actual:', lang);  // ← Ver qué imprime
+
+    return this.worldCupApi.playFinalTurn(selectedOption, lang);
+  }
+
 }
