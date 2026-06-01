@@ -26,6 +26,12 @@ export class PlayFinalController extends AbstractController{
     return this.createOkResponse(result);
   }
 
+  @Get('formations')
+  @ApiOperation({ summary: 'Obtiene catálogo de formaciones disponibles' })
+  async getFormations(): Promise<unknown> {
+    const result = await this.playFinalService.getFormations();
+    return this.createOkResponse(result);
+  }
   @Post('start')
   @ApiOperation({ summary: 'Inicia la final si es posible / Start the final match if possible' })
   async startFinal(): Promise<unknown> {

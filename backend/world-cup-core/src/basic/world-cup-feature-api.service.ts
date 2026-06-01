@@ -12,6 +12,7 @@ import type {
 } from '../world-cup/services/model/simulation-service.interface';
 import { StartFinalResponse } from './model/world-cup-start-final';
 import { Strategy } from './model/world-cup-strategy.types';
+import { Formation } from './model/world-cup-formation.types';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -72,6 +73,12 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
       lang: this.resolveLang(lang),
     });
   }
+
+  public async getFormations(lang?: string): Promise<Formation[]> {
+  return this.getEndpointData<Formation[]>('/match/formations', {
+    lang: this.resolveLang(lang),
+  });
+}
 
   public async simulateWorldCup(teamId: string, lang?: string): Promise<CurrentWorldCupApiResponse> {
     return this.postEndpointData<CurrentWorldCupApiResponse>('/world-cup/simulate', {
