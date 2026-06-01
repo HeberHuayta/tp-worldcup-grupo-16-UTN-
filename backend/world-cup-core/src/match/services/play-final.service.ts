@@ -6,6 +6,7 @@ import { SelectStrategyResponse } from 'src/basic/model/world-cup-selectStrategy
 import { StartFinalResponse } from 'src/basic/model/world-cup-start-final';
 import { Strategy } from 'src/basic/model/world-cup-strategy.types';
 import { WorldCupFeatureApiService } from 'src/basic/world-cup-feature-api.service';
+import { MatchResponse } from './model/match-response.interface';
 
 @Injectable()
 export class PlayFinalService {
@@ -14,6 +15,17 @@ export class PlayFinalService {
     private readonly adminService: AdminService,
     private readonly worldCupApi: WorldCupFeatureApiService,
   ) {}
+
+  async getCurrentFinal(): Promise<MatchResponse | null>{
+    const currentWorldCup = await this.worldCupApi.getCurrentWorldCup();
+
+    if (!currentWorldCup.hasActiveFinal || !currentWorldCup.finalMatchId) {
+      return null; // No hay final activa
+    }
+
+    const lang = this.adminService.getCurrentLang();
+    return this.worldCupApi.getMatchStats(currentWorldCup.finalMatchId, lang);
+  }
 
   async getFinalStatus(): Promise<{
     canStartFinal: boolean;
