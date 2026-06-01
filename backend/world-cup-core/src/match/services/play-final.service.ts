@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AdminService } from 'src/admin/admin.service';
 import { Formation } from 'src/basic/model/world-cup-formation.types';
+import { SelectStrategyResponse } from 'src/basic/model/world-cup-selectStrategyResp';
 import { StartFinalResponse } from 'src/basic/model/world-cup-start-final';
 import { Strategy } from 'src/basic/model/world-cup-strategy.types';
 import { WorldCupFeatureApiService } from 'src/basic/world-cup-feature-api.service';
@@ -64,4 +65,8 @@ export class PlayFinalService {
     return this.worldCupApi.playFinalTurn(selectedOption, lang);
   }
 
+  async selectStrategy(strategy: string): Promise<SelectStrategyResponse> {
+    const lang = this.adminService.getCurrentLang();
+    return this.worldCupApi.selectStrategy(strategy, lang);
+  }
 }

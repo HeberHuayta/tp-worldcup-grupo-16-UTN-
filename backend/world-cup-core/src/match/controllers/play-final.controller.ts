@@ -3,6 +3,7 @@ import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PlayFinalService } from '../services/play-final.service';
 import { AbstractController } from '../../basic/abstract.controller';
 import { PlayTurnRequest } from './request/play-turn.request';
+import { SelectStrategyRequest } from './request/select-strategy.request';
 
 @ApiTags('final-match')
 @Controller('final-match')
@@ -45,6 +46,13 @@ export class PlayFinalController extends AbstractController{
   async playFinalTurn(@Body() body: PlayTurnRequest): Promise<unknown> {
     
     const result = await this.playFinalService.playFinalTurn(body.selectedOption);
+    return this.createOkResponse(result);
+  }
+  @Post('select-strategy')
+  @ApiOperation({ summary: 'Cambia la estrategia del equipo durante la final / Change the team strategy during the final match' })
+  @ApiBody({ type: SelectStrategyRequest })
+  async selectStrategy(@Body() body: SelectStrategyRequest): Promise<unknown> {
+    const result = await this.playFinalService.selectStrategy(body.strategy);
     return this.createOkResponse(result);
   }
 }
