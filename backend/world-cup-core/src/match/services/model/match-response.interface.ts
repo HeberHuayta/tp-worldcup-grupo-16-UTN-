@@ -7,6 +7,23 @@ export interface MatchTeam {
     coachProfile: string;
 }
 
+export interface MatchSummary {
+    teamGoals: number;
+    opponentGoals: number;
+    teamYellowCards: number;
+    teamRedCards: number;
+    opponentYellowCards: number;
+    opponentRedCards: number;
+}
+
+export interface MatchEvent {
+    minute: number;
+    type: string;
+    icon: string;
+    text: string;
+    teamId?: string;
+    playerName?: string;
+}
 export interface MatchResponse {
   matchId: string;
   isActive: boolean;
@@ -15,28 +32,7 @@ export interface MatchResponse {
   turn: number;
   score: string;
   team: MatchTeam;
-  opponent: {
-    id: string;
-    name: string;
-    strategy: string;
-    formation: string;
-    coachName: string;
-    coachProfile: string;
-  };
-  summary: {
-    teamGoals: number;
-    opponentGoals: number;
-    teamYellowCards: number;
-    teamRedCards: number;
-    opponentYellowCards: number;
-    opponentRedCards: number;
-  };
-  events: Array<{
-    minute: number;
-    type: string;
-    icon: string;
-    text: string;
-    teamId?: string;
-    playerName?: string;
-  }>;
+  opponent: MatchTeam;
+  summary: MatchSummary;
+  events: MatchEvent[];
 }
