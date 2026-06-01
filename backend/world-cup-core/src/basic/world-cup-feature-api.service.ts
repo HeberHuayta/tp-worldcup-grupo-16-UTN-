@@ -14,6 +14,7 @@ import { StartFinalResponse } from './model/world-cup-start-final';
 import { Strategy } from './model/world-cup-strategy.types';
 import { Formation } from './model/world-cup-formation.types';
 import { SelectStrategyResponse } from './model/world-cup-selectStrategyResp';
+import { SelectFormationResponse } from './model/world-cup-selectFormationResp';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -107,6 +108,15 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
     return this.postEndpointData<SelectStrategyResponse>('/match/select-strategy', {
       teamId,
       strategy,
+      lang: this.resolveLang(lang),
+    });
+  }
+
+  public async selectFormation(formation: string, lang?: string): Promise<SelectFormationResponse> {
+    const teamId = this.getCurrentTeamId();
+    return this.postEndpointData<SelectFormationResponse>('/match/select-formation', {
+      teamId,
+      formation,
       lang: this.resolveLang(lang),
     });
   }

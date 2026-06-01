@@ -4,6 +4,7 @@ import { PlayFinalService } from '../services/play-final.service';
 import { AbstractController } from '../../basic/abstract.controller';
 import { PlayTurnRequest } from './request/play-turn.request';
 import { SelectStrategyRequest } from './request/select-strategy.request';
+import { SelectFormationRequest } from './request/select-formation.request';
 
 @ApiTags('final-match')
 @Controller('final-match')
@@ -48,11 +49,20 @@ export class PlayFinalController extends AbstractController{
     const result = await this.playFinalService.playFinalTurn(body.selectedOption);
     return this.createOkResponse(result);
   }
+
   @Post('select-strategy')
   @ApiOperation({ summary: 'Cambia la estrategia del equipo durante la final / Change the team strategy during the final match' })
   @ApiBody({ type: SelectStrategyRequest })
   async selectStrategy(@Body() body: SelectStrategyRequest): Promise<unknown> {
     const result = await this.playFinalService.selectStrategy(body.strategy);
+    return this.createOkResponse(result);
+  }
+
+  @Post('select-formation')
+  @ApiOperation({ summary: 'Cambia la formación del equipo durante la final / Change the team formation during the final match' })
+  @ApiBody({ type: SelectFormationRequest })
+  async selectFormation(@Body() body: SelectFormationRequest): Promise<unknown> {
+    const result = await this.playFinalService.selectFormation(body.formation);
     return this.createOkResponse(result);
   }
 }
