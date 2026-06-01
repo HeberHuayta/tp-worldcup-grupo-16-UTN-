@@ -5,7 +5,7 @@ import { Type } from 'class-transformer';
 
 export class PlayTurnRequest {
   @ApiProperty({
-    description: 'Opción elegida por el usuario (1, 2, 3, 4, etc.)',
+    description: 'Opción elegida por el usuario (1, 2, 3, 4)',
     example: 1,
     minimum: 1,
   })
@@ -13,6 +13,6 @@ export class PlayTurnRequest {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(10)
+  @Max(4)
   selectedOption: number;
 }
