@@ -15,7 +15,7 @@ import { Strategy } from './model/world-cup-strategy.types';
 import { Formation } from './model/world-cup-formation.types';
 import { SelectStrategyResponse } from './model/world-cup-selectStrategyResp';
 import { SelectFormationResponse } from './model/world-cup-selectFormationResp';
-import { MatchResponse } from 'src/match/services/model/match-response.interface';
+import { FinalChatApiResponse } from 'src/match/services/model/finalChatApiResponse.interface';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -71,8 +71,8 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
     });
   }
 
-  public async getMatchStats(matchId: string, lang?: string): Promise<MatchResponse> {
-    return this.getEndpointData<MatchResponse>(`/match/${matchId}/stats`, {
+  public async getMatchStats(matchId: string, lang?: string): Promise<FinalChatApiResponse> {
+    return this.getEndpointData<FinalChatApiResponse>(`/match/${matchId}/stats`, {
       lang: this.resolveLang(lang),
     });
   }
