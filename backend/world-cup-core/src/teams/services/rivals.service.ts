@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { AdminService } from 'src/admin/admin.service';
 import { AbstractBaseService } from 'src/basic/abstract-base.service';
+import { WorldCupFeatureApiService } from 'src/basic/world-cup-feature-api.service';
 
 @Injectable()
 export class RivalsService extends AbstractBaseService{
 
-  constructor(adminService: AdminService){
+  constructor( 
+    private readonly worldFeatureApiService: WorldCupFeatureApiService,
+    adminService: AdminService){
 
     super(adminService);
   }
@@ -14,6 +17,10 @@ export class RivalsService extends AbstractBaseService{
 
     const teamId = this.getCurrentTeamId()
 
-    return teamId
+    return {
+    title: 'rivales historicos',
+    teamId,
+    rivals: []
+  }
 }
 }

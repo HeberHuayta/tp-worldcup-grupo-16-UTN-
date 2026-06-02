@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RivalsService } from '../services/rivals.service';
 
+
 @ApiTags('my-team')
 @Controller('my-team')
 export class RivalsController {
