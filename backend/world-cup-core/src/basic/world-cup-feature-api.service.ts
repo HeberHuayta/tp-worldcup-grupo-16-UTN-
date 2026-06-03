@@ -71,4 +71,9 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
       lang: this.resolveLang(lang),
     });
   }
+
+  public getTeamRivals(teamId: string){
+
+    return this.getEndpointData("/teams/" + teamId + "/rivals")
+  }
 }
