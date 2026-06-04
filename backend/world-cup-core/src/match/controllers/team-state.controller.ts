@@ -1,8 +1,12 @@
-import { Controller } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Controller, Get } from '@nestjs/common';
+import { TeamStateService } from '../services/team-state.service'; 
 
-@ApiTags('final-match')
-@Controller('final-match')
+@Controller('match/team-state')
 export class TeamStateController {
-  // TODO: Se debe implementar el controlador y el servicio correspondiente.
+  constructor(private readonly teamStateService: TeamStateService) {}
+
+  @Get()
+  async getTeamState() {
+    return await this.teamStateService.getTeamState();
+  }
 }
