@@ -1,8 +1,17 @@
-import { Controller } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query } from '@nestjs/common';
+import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { JourneyService } from '../services/journey.service';
 
 @ApiTags('world-cup')
 @Controller('world-cup')
 export class JourneyController {
-  // TODO: Se debe implementar el controlador y el servicio correspondiente.
+  constructor(private readonly journeyService: JourneyService) {}
+  
+  @Get('Journey')
+  @ApiQuery({ name: 'lang', required: false, enum: ['en', 'es'], description: 'Optional summary language. Defaults to es.' })
+  async getJourney(@Query('lang') lang?: string){
+    return this.journeyService.getJourney(lang);
+  }
 }
+  // TODO: Se debe implementar el controlador y el servicio correspondiente.
+
