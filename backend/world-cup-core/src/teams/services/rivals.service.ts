@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AdminService } from 'src/admin/admin.service';
 import { AbstractBaseService } from 'src/basic/abstract-base.service';
 import { WorldCupFeatureApiService } from 'src/basic/world-cup-feature-api.service';
+import { TeamRivalApiItem } from './model/rivals-service.interface';
 
 @Injectable()
 export class RivalsService extends AbstractBaseService{
@@ -13,7 +14,7 @@ export class RivalsService extends AbstractBaseService{
     super(adminService);
   }
 
-  public async getRivals(): Promise<unknown> {
+  public async getRivals(): Promise<TeamRivalApiItem[]> {
 
     const teamId = this.getCurrentTeamId()
 
