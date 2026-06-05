@@ -216,3 +216,5 @@ world-cup-core/              ← BFF NestJS (puerto 4101, base /worldCupCore)
 ---
 
 *Programación III — UTN — 2026*
+
+
