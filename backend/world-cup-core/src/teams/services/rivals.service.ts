@@ -13,14 +13,10 @@ export class RivalsService extends AbstractBaseService{
     super(adminService);
   }
 
-  public getRivals(){
+  public async getRivals(): Promise<unknown> {
 
     const teamId = this.getCurrentTeamId()
 
-    return {
-    title: 'rivales historicos',
-    teamId,
-    rivals: []
-  }
+    return this.worldFeatureApiService.getTeamRivals(teamId)
 }
 }
