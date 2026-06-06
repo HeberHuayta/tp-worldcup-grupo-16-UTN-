@@ -2,5 +2,7 @@
   <div class="card-header">
     <span class="card-title">Camino del equipo</span>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
+
+  <p *ngIf="isError">Error al cargar el camino del equipo.</p>
+  <pre  *ngIf="journeyData">{{ journeyData | json }}</pre>
 </section>

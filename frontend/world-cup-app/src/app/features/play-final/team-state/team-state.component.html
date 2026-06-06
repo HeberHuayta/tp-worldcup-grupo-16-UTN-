@@ -2,5 +2,13 @@
   <div class="card-header">
     <span class="card-title">Estado del equipo</span>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
+
+  <div *ngIf="errorMessage" class="alert alert-danger" style="color: red; padding: 10px;">
+    {{ errorMessage }}
+  </div>
+  <div *ngIf="teamData && !errorMessage">
+    <p>Este componente debe ser desarrollado por el alumno:</p>
+    <h3>Estado del Equipo (Crudo)</h3>
+    <pre>{{ teamData | json }}</pre>
+  </div>
 </section>

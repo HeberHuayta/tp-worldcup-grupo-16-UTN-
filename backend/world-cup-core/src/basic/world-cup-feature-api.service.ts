@@ -16,6 +16,7 @@ import { Formation } from './model/world-cup-formation.types';
 import { SelectStrategyResponse } from './model/world-cup-selectStrategyResp';
 import { SelectFormationResponse } from './model/world-cup-selectFormationResp';
 import { FinalChatApiResponse } from 'src/match/services/model/finalChatApiResponse.interface';
+import { TeamRivalApiItem } from 'src/teams/services/model/rivals-service.interface';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -76,7 +77,7 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
       lang: this.resolveLang(lang),
     });
   }
-  
+
   public async getStrategies(lang?: string): Promise<Strategy[]> {
     return this.getEndpointData<Strategy[]>('/match/strategies', {
       lang: this.resolveLang(lang),
@@ -84,10 +85,10 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
   }
 
   public async getFormations(lang?: string): Promise<Formation[]> {
-  return this.getEndpointData<Formation[]>('/match/formations', {
-    lang: this.resolveLang(lang),
-  });
-}
+    return this.getEndpointData<Formation[]>('/match/formations', {
+      lang: this.resolveLang(lang),
+    });
+  }
 
   public async simulateWorldCup(teamId: string, lang?: string): Promise<CurrentWorldCupApiResponse> {
     return this.postEndpointData<CurrentWorldCupApiResponse>('/world-cup/simulate', {
@@ -112,6 +113,7 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
 
   public async selectStrategy(strategy: string, lang?: string): Promise<SelectStrategyResponse> {
     const teamId = this.getCurrentTeamId();
+
     return this.postEndpointData<SelectStrategyResponse>('/match/select-strategy', {
       teamId,
       strategy,
@@ -121,9 +123,16 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
 
   public async selectFormation(formation: string, lang?: string): Promise<SelectFormationResponse> {
     const teamId = this.getCurrentTeamId();
+
     return this.postEndpointData<SelectFormationResponse>('/match/select-formation', {
       teamId,
       formation,
+      lang: this.resolveLang(lang),
+    });
+  }
+
+  public async getTeamRivals(teamId: string, lang?: string): Promise<TeamRivalApiItem[]> {
+    return this.getEndpointData<TeamRivalApiItem[]>('/teams/' + teamId + '/rivals', {
       lang: this.resolveLang(lang),
     });
   }
