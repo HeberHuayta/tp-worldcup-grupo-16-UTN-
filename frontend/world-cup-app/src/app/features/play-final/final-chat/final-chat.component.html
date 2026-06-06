@@ -2,5 +2,106 @@
   <div class="card-header">
     <span class="card-title">Jugar la final</span>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
+  <!-- Estado de carga -->
+<div *ngIf="viewModel.loading">Cargando...</div>
+
+<!-- Error general -->
+<div *ngIf="viewModel.errorMessage" class="error">{{ viewModel.errorMessage }}</div>
+
+<!-- Sin final disponible -->
+<div *ngIf="viewModel.showNoFinalState">
+  <p>No hay una final disponible. Simula el mundial primero.</p>
+  <button (click)="onStartFinal()" [disabled]="viewModel.starting">
+    {{ viewModel.starting ? 'Iniciando...' : 'Iniciar Final' }}
+  </button>
+</div>
+
+<!-- Final activa -->
+<div *ngIf="viewModel.data && !viewModel.showNoFinalState">
+  <!-- Panel de chat -->
+  <div class="chat-messages">
+    <div *ngFor="let msg of viewModel.data.messageItems" 
+         class="message" 
+         [class.user]="msg.bubbleRole === 'user'">
+      <span class="icon">{{ msg.icon }}</span>
+      <span class="text">{{ msg.text }}</span>
+      <span class="minute">{{ msg.minute }}'</span>
+    </div>
+  </div>
+
+  <!-- Opciones del turno -->
+  <div class="options" *ngIf="!viewModel.data.isFinished && !viewModel.sending">
+    <button *ngFor="let opt of viewModel.data.options" 
+            (click)="onPlayTurn(opt.index)"
+            [disabled]="viewModel.sending">
+      {{ opt.label }}
+    </button>
+  </div>
+
+  <!-- Indicador de envío -->
+  <div *ngIf="viewModel.sending" class="sending">Procesando acción...</div>
+
+  <!-- Error de acción -->
+  <div *ngIf="viewModel.actionErrorMessage" class="action-error">
+    {{ viewModel.actionErrorMessage }}
+  </div>
+
+  <!-- Panel lateral -->
+  <div class="sidebar">
+    <div class="score">
+      {{ viewModel.data.teamName }} {{ viewModel.data.score }} {{ viewModel.data.opponentName }}
+    </div>
+    <div class="match-info">
+      Minuto: {{ viewModel.data.minute }}' | Turno: {{ viewModel.data.turn }}
+    </div>
+    <div class="possession">
+      Posesión: {{ viewModel.data.possession === 'USER' ? 'Tu equipo' : 'Rival' }}
+    </div>
+    <div class="ball-carrier" *ngIf="viewModel.data.ballCarrier">
+      Conductor: {{ viewModel.data.ballCarrier }}
+    </div>
+    <div class="zone">
+      Zona: {{ viewModel.data.zoneLabel }}
+    </div>
+
+    <!-- Selector de estrategia -->
+    <div class="strategy-selector">
+      <label>Estrategia:</label>
+      <select [value]="viewModel.data.teamStrategy" 
+              (change)="onSelectStrategy($event)">
+        <option *ngFor="let s of viewModel.data.strategyCatalog" 
+                [value]="s.strategy">
+          {{ s.strategyLabel }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Selector de formación -->
+    <div class="formation-selector">
+      <label>Formación:</label>
+      <select [value]="viewModel.data.teamFormation" 
+              (change)="onSelectFormation($event)">
+        <option *ngFor="let f of viewModel.data.formationCatalog" 
+                [value]="f.formation">
+          {{ f.formation }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Información de entrenadores -->
+    <div class="coaches">
+      <div>DT {{ viewModel.data.teamName }}: {{ viewModel.data.teamCoachName }} ({{ viewModel.data.teamCoachProfile }})</div>
+      <div>DT {{ viewModel.data.opponentName }}: {{ viewModel.data.opponentCoachName }} ({{ viewModel.data.opponentCoachProfile }})</div>
+    </div>
+  </div>
+
+  <!-- Mensaje de finalización -->
+  <div *ngIf="viewModel.data.isFinished" class="final-result">
+    <h3>¡Partido Finalizado!</h3>
+    <p *ngIf="viewModel.data.result === 'WIN'">¡Felicidades! ¡Ganaste la final! 🏆</p>
+    <p *ngIf="viewModel.data.result === 'LOSE'">Lamentablemente perdiste la final. ¡Buena campaña!</p>
+    <p *ngIf="viewModel.data.result === 'DRAW'">Empate en la final. ¡Tuvieron que definir por penales!</p>
+    <button (click)="onStartFinal()">Jugar otra final</button>
+  </div>
+</div>
 </section>
