@@ -44,11 +44,11 @@ export class FinalChatService extends BaseApiService {
         ).pipe(
             tap((response) => {
             const status = response.data;
-            console.log('📊 Status response:', status);
+            console.log('📊 [loadStatus] Status response:', status);
             
             // Caso 1: Hay una final activa → cargarla
             if (status.hasActiveFinal && status.matchId) {
-                console.log('🎮 Final activa detectada, cargando...');
+                console.log('🎮 [loadStatus] Caso 1: Final activa detectada, matchId:', status.matchId);
                 this.loadCurrentFinal(status.matchId);
                 return;
             }
@@ -56,7 +56,7 @@ export class FinalChatService extends BaseApiService {
             // Caso 2: No hay final activa, pero hay una final guardada (terminada)
             const lastFinal = this.loadLastFinishedFinal();
             if (lastFinal && lastFinal.data) {
-                console.log('📂 Cargando última final jugada:', lastFinal.matchId);
+                console.log('📂 [loadStatus] Caso 2: Cargando última final jugada:', lastFinal.matchId);
                 
                 // Obtener catálogos para la vista
                 forkJoin({
@@ -122,6 +122,9 @@ export class FinalChatService extends BaseApiService {
     }
 
     private loadCurrentFinal(matchId: string): void {
+        
+          console.log('🔄 [loadCurrentFinal] Iniciando para matchId:', matchId);
+
         console.log('🔄 Cargando final actual con matchId:', matchId);
         forkJoin({
             final: this.get<FinalChatApiResponse>('/final-match/current'),
@@ -130,6 +133,13 @@ export class FinalChatService extends BaseApiService {
         }).pipe(
             tap(({ final, strategies, formations }) => {
             const finalData = final.data;
+            console.log('🔑 matchId actual de la API:', finalData.matchId);
+console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(finalData.matchId));
+            console.log('📦 [loadCurrentFinal] finalData de la API:', {
+                matchId: finalData.matchId,
+                teamStrategy: finalData.teamStrategy,
+                teamFormation: finalData.teamFormation,
+            });
             if (!finalData) {
                 console.warn('⚠️ No hay datos de final actual');
                 this.updateState({ data: null, showNoFinalState: true });
@@ -156,15 +166,34 @@ export class FinalChatService extends BaseApiService {
             }));
 
             const messagesWithRole = this.addBubbleRole(savedMessages, userTeamId);
-            
+            // Carga tácticas guardadas en caso de haber
+            const savedTactics = this.loadTacticsFromStorage(finalData.matchId);
+                  console.log('💾 [loadCurrentFinal] savedTactics desde localStorage:', savedTactics);
+
+            let teamStrategy = finalData.teamStrategy;
+            let teamFormation = finalData.teamFormation;
+
+            if (savedTactics) {
+                teamStrategy = savedTactics.strategy;
+                teamFormation = savedTactics.formation;
+                console.log('🔄 Aplicando tácticas guardadas:', savedTactics);
+            }
             this.updateState({
                 data: {
                 ...finalData,
                 messageItems: messagesWithRole,
                 strategyCatalog: strategyCatalog,
                 formationCatalog: formationCatalog,
+                teamStrategy: teamStrategy,
+                teamStrategyLabel: teamStrategy,
+                teamFormation: teamFormation,
                 },
                 showNoFinalState: false,
+            });
+
+            console.log('✅ [loadCurrentFinal] Estado actualizado con:', {
+                teamStrategy,
+                teamFormation,
             });
             }),
             catchError((error) => {
@@ -233,7 +262,16 @@ export class FinalChatService extends BaseApiService {
     }
 
     startFinal(): void {
+          console.log('🚨🚨🚨 [startFinal] LLAMADA DETECTADA - Esto NO debería ejecutarse al recargar la página');
+  console.trace(); // Esto mostrará quién llamó a startFinal
+
         localStorage.removeItem('last_finished_final');
+        // Limpiar tácticas de la final anterior si existen
+        const currentMatchId = this.viewModel$.value.data?.matchId;
+        if (currentMatchId) {
+            this.clearTacticsFromStorage(currentMatchId);
+            this.clearMessagesFromStorage(currentMatchId);
+        }
         this.updateState({ starting: true, errorMessage: '', data: null });
         
         forkJoin({
@@ -259,6 +297,10 @@ export class FinalChatService extends BaseApiService {
                 formation: f.formation,
                 description: f.description,
             }));
+            
+            // Guarda la táctica inicial que viene de la API
+            this.saveTacticsToStorage(finalData.matchId, finalData.teamStrategy, finalData.teamFormation);
+
             
             this.updateState({
                 data: {
@@ -300,22 +342,30 @@ export class FinalChatService extends BaseApiService {
                 
                 this.saveMessagesToStorage(newData.matchId, accumulatedMessages);
                 
+                // Mantenemos tácticas guardadas sin sobrescribir
+                const savedTactics = this.loadTacticsFromStorage(newData.matchId);
+                const teamStrategy = savedTactics?.strategy ?? newData.teamStrategy;
+                const teamFormation = savedTactics?.formation ?? newData.teamFormation;
+                
                 if (newData.isFinished) {
-                this.saveLastFinishedFinal({
-                    matchId: newData.matchId,
-                    data: newData,
-                    messageItems: accumulatedMessages,
-                    timestamp: Date.now()
-                });
+                    this.saveLastFinishedFinal({
+                        matchId: newData.matchId,
+                        data: newData,
+                        messageItems: accumulatedMessages,
+                        timestamp: Date.now()
+                    });
                 }
                 
                 this.updateState({
-                data: {
-                    ...newData,
-                    messageItems: accumulatedMessages,
-                    strategyCatalog: currentData?.strategyCatalog || [],
-                    formationCatalog: currentData?.formationCatalog || [],
-                }
+                    data: {
+                        ...newData,
+                        teamStrategy: teamStrategy,
+                        teamStrategyLabel: teamStrategy,
+                        teamFormation: teamFormation,
+                        messageItems: accumulatedMessages,
+                        strategyCatalog: currentData?.strategyCatalog || [],
+                        formationCatalog: currentData?.formationCatalog || [],
+                    }
                 });
             }),
             catchError((error) => {
@@ -330,13 +380,46 @@ export class FinalChatService extends BaseApiService {
     
 
     selectStrategy(strategy: string): void {
+        console.log('🎯 [selectStrategy] Cambiando estrategia a:', strategy);
+        console.log('🎯 [selectStrategy] currentData antes:', {
+            teamStrategy: this.viewModel$.value.data?.teamStrategy,
+            teamFormation: this.viewModel$.value.data?.teamFormation,
+            matchId: this.viewModel$.value.data?.matchId,
+        });
         this.post<any>('/final-match/select-strategy', { strategy })
             .pipe(
-            tap(() => {
+            tap((response) => {
                 const currentData = this.viewModel$.value.data;
                 if (currentData) {
+                              console.log('✅ [selectStrategy] Respuesta del POST:', response);
+
+                const confirmMessage = {
+                    type: 'INFO',
+                    text: `✅ Estrategia cambiada a "${strategy}"`,
+                    minute: currentData.minute,
+                    turn: currentData.turn,
+                    teamId: currentData.teamId,
+                    teamName: currentData.teamName,
+                    playerName: null,
+                    bubbleRole: 'system' as const,
+                    icon: '⚙️'
+                };
+                
+                const newMessages = [...currentData.messageItems, confirmMessage];
+                
+                // Guardar mensajes y tácticas en localStorage
+                this.saveMessagesToStorage(currentData.matchId, newMessages);
+                          console.log('💾 [selectStrategy] Tácticas guardadas en localStorage');
+
+                this.saveTacticsToStorage(currentData.matchId, strategy, currentData.teamFormation);
+
                 this.updateState({
-                    data: { ...currentData, teamStrategy: strategy, teamStrategyLabel: strategy }
+                    data: { 
+                    ...currentData, 
+                    teamStrategy: strategy, 
+                    teamStrategyLabel: strategy,
+                    messageItems: newMessages
+                    }
                 });
                 }
             }),
@@ -350,11 +433,33 @@ export class FinalChatService extends BaseApiService {
     selectFormation(formation: string): void {
         this.post<any>('/final-match/select-formation', { formation })
             .pipe(
-            tap(() => {
+            tap((response) => {
                 const currentData = this.viewModel$.value.data;
                 if (currentData) {
+                const confirmMessage = {
+                    type: 'INFO',
+                    text: `✅ Formación cambiada a "${formation}"`,
+                    minute: currentData.minute,
+                    turn: currentData.turn,
+                    teamId: currentData.teamId,
+                    teamName: currentData.teamName,
+                    playerName: null,
+                    bubbleRole: 'system' as const,
+                    icon: '⚙️'
+                };
+                
+                const newMessages = [...currentData.messageItems, confirmMessage];
+                
+                // Guardar mensajes y tácticas en localStorage
+                this.saveMessagesToStorage(currentData.matchId, newMessages);
+                this.saveTacticsToStorage(currentData.matchId, currentData.teamStrategy, formation);
+                
                 this.updateState({
-                    data: { ...currentData, teamFormation: formation }
+                    data: { 
+                    ...currentData, 
+                    teamFormation: formation,
+                    messageItems: newMessages
+                    }
                 });
                 }
             }),
@@ -364,7 +469,32 @@ export class FinalChatService extends BaseApiService {
             })
             ).subscribe();
     }
+    // Guardar tácticas actuales en localStorage
+    private saveTacticsToStorage(matchId: string, strategy: string, formation: string): void {
+        const tactics = { strategy, formation, timestamp: Date.now() };
+        localStorage.setItem(`final_tactics_${matchId}`, JSON.stringify(tactics));
+        console.log('💾 Tácticas guardadas:', tactics);
+    }
 
+    // Cargar tácticas guardadas
+    private loadTacticsFromStorage(matchId: string): { strategy: string; formation: string } | null {
+        const stored = localStorage.getItem(`final_tactics_${matchId}`);
+        if (stored) {
+            const parsed = JSON.parse(stored);
+            console.log('📂 Tácticas cargadas:', parsed);
+            return { strategy: parsed.strategy, formation: parsed.formation };
+        }
+        return null;
+    }
+
+    // Limpiar tácticas al empezar una nueva final
+    private clearTacticsFromStorage(matchId: string): void {
+        localStorage.removeItem(`final_tactics_${matchId}`);
+    }
+
+    private clearMessagesFromStorage(matchId: string): void {
+        localStorage.removeItem(`final_messages_${matchId}`);
+    }
     private saveLastFinishedFinal(finalData: any): void {
         localStorage.setItem('last_finished_final', JSON.stringify(finalData));
         console.log('💾 Última final guardada en localStorage:', finalData.matchId);

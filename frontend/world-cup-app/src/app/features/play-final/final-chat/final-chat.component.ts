@@ -1,5 +1,5 @@
 // final-chat.component.ts
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { FinalChatService } from './service/final-chat.service';
 import { FinalChatViewModel } from './model/final-chat-view-model.interface';
@@ -23,6 +23,7 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     data: null,
     teamsPreview: null,
   };
+  showAbandonModal: boolean = false;
   viewOnlyMode: boolean = false;
   toggleViewOnlyMode(): void {
     this.viewOnlyMode = !this.viewOnlyMode;
@@ -47,22 +48,39 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     this.showFinalOverlay = false;
     this.onStartFinal();
   }
+  onAbandonMatch(): void {
+    this.showAbandonModal = true;
+  }
+  confirmAbandon(): void {
+    this.showAbandonModal = false;
+    const quitOption = this.viewModel.data?.options.find(opt => opt.action === 'QUIT_MATCH');
+    if (quitOption) {
+      this.onPlayTurn(quitOption.index);
+    }
+  }
+  cancelAbandon(): void {
+    this.showAbandonModal = false;
+  }
   userInput: string = '';
   private subscription: Subscription = new Subscription();
   private shouldScrollToBottom = false;
 
-  constructor(public finalChatService: FinalChatService) {}
-
+  constructor(
+    public finalChatService: FinalChatService,
+    private cdr: ChangeDetectorRef
+  ) {}
   ngOnInit(): void {
     this.subscription = this.finalChatService.getViewModel().subscribe(vm => {
       this.viewModel = vm;
       this.shouldScrollToBottom = true;
-      
+      this.cdr.detectChanges(); //Detecta cambio y lo actualiza en tiempo real de estrategia o posiciones
       if (vm.data) {
-        console.log('📊 Data recibida:', {
+        console.log('📊 Data recibida en componente:', {
           matchId: vm.data.matchId,
-          messagesCount: vm.data.messageItems?.length,
-          canPlay: !vm.data.isFinished,
+          teamStrategy: vm.data.teamStrategy,
+          teamFormation: vm.data.teamFormation,
+          strategyCatalog: vm.data.strategyCatalog?.map(s => s.strategy),
+          formationCatalog: vm.data.formationCatalog?.map(f => f.formation),
         });
       } else {
         console.log('⚠️ Data es null');
@@ -97,8 +115,13 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     const text = this.userInput.trim();
     if (!text) return;
     
-    // Buscar coincidencia con las opciones disponibles
-    const matchedOption = this.viewModel.data?.options.find(
+    const options = this.viewModel.data?.options;
+    if (!options || options.length === 0) {
+      console.log('⚠️ No hay opciones disponibles');
+      return;
+    }
+    
+    const matchedOption = options.find(
       opt => opt.label.toLowerCase() === text.toLowerCase()
     );
     
@@ -106,9 +129,8 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
       console.log('✅ Coincidencia encontrada:', matchedOption);
       this.finalChatService.playTurn(matchedOption.index);
     } else {
-      // Si no coincide, mostrar mensaje de error
       console.log('❌ No se encontró coincidencia para:', text);
-      this.viewModel.actionErrorMessage = `"${text}" no es una acción válida. Usa: ${this.viewModel.data?.options.map(o => o.label.toLowerCase()).join(', ')}`;
+      this.viewModel.actionErrorMessage = `"${text}" no es una acción válida. Usa: ${options.map(o => o.label.toLowerCase()).join(', ')}`;
       setTimeout(() => {
         if (this.viewModel.actionErrorMessage) {
           this.viewModel.actionErrorMessage = '';
@@ -118,21 +140,64 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     this.userInput = '';
   }
 
-  onSelectStrategy(event: Event): void {
-    const selectElement = event.target as HTMLSelectElement;
-    const strategy = selectElement.value;
-    if (strategy) {
+  onSelectStrategy(strategy: string): void {
+    if (strategy && this.viewModel.data) {
       console.log('📋 Cambiando estrategia a:', strategy);
+      
+      const oldStrategy = this.viewModel.data.teamStrategy;
+      const strategyLabel = this.viewModel.data.strategyCatalog?.find(s => s.strategy === strategy)?.strategyLabel || strategy;
+      const oldStrategyLabel = this.viewModel.data.strategyCatalog?.find(s => s.strategy === oldStrategy)?.strategyLabel || oldStrategy;
+      
+      this.showTemporaryMessage(`⚡ Cambiaste la estrategia de "${oldStrategyLabel}" a "${strategyLabel}"`);
       this.finalChatService.selectStrategy(strategy);
     }
   }
 
-  onSelectFormation(event: Event): void {
-    const selectElement = event.target as HTMLSelectElement;
-    const formation = selectElement.value;
-    if (formation) {
+  // Formación - recibe string directamente
+  onSelectFormation(formation: string): void {
+    if (formation && this.viewModel.data) {
       console.log('📋 Cambiando formación a:', formation);
+      
+      const oldFormation = this.viewModel.data.teamFormation;
+      
+      this.showTemporaryMessage(`🔄 Cambiaste la formación de "${oldFormation}" a "${formation}"`);
       this.finalChatService.selectFormation(formation);
     }
+  }
+
+  // Método para mostrar mensaje temporal (como si fuera del sistema)
+  private showTemporaryMessage(text: string): void {
+    const tempMessage = {
+      type: 'INFO',
+      text: text,
+      minute: this.viewModel.data?.minute || 0,
+      turn: this.viewModel.data?.turn || 0,
+      teamId: null,
+      teamName: null,
+      playerName: null,
+      bubbleRole: 'system',
+      icon: '⚙️'
+    };
+    
+    // Agregar mensaje temporal al chat (solo visual, no persiste)
+    const currentMessages = [...(this.viewModel.data?.messageItems || [])];
+    const updatedData = {
+      ...this.viewModel.data,
+      messageItems: [...currentMessages, tempMessage]
+    };
+    
+    this.viewModel = { ...this.viewModel, data: updatedData as any };
+    this.shouldScrollToBottom = true;
+    
+    // Opcional: eliminar el mensaje después de 3 segundos
+    setTimeout(() => {
+      if (this.viewModel.data) {
+        const filteredMessages = this.viewModel.data.messageItems.filter(m => m !== tempMessage);
+        this.viewModel = {
+          ...this.viewModel,
+          data: { ...this.viewModel.data, messageItems: filteredMessages }
+        };
+      }
+    }, 3000);
   }
 }
