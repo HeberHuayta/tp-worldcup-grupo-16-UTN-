@@ -119,7 +119,8 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     const abandonKeywords = [
         'salir', 'abandonar', 'rendirse', 'retirarse', 'irse',
         'quit', 'abandon', 'leave', 'exit', 'salir partido',
-        'salir del partido', 'abandonar partido', 'rendir partido'
+        'salir del partido', 'abandonar partido', 'rendir partido',
+        'end game', 'surrender', 'give up', 'end match'
     ];    
     // Verificar si el texto contiene alguna palabra clave de abandono
     const isAbandonIntent = abandonKeywords.some(keyword => 
