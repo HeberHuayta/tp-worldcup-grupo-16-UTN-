@@ -115,6 +115,24 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     const text = this.userInput.trim();
     if (!text) return;
     
+    // 🔥 Palabras clave para abandonar
+    const abandonKeywords = [
+        'salir', 'abandonar', 'rendirse', 'retirarse', 'irse',
+        'quit', 'abandon', 'leave', 'exit', 'salir partido',
+        'salir del partido', 'abandonar partido', 'rendir partido'
+    ];    
+    // Verificar si el texto contiene alguna palabra clave de abandono
+    const isAbandonIntent = abandonKeywords.some(keyword => 
+      text.toLowerCase().includes(keyword.toLowerCase())
+    );
+    
+    if (isAbandonIntent) {
+      console.log('🚪 Intento de abandono detectado:', text);
+      this.onAbandonMatch();
+      this.userInput = '';
+      return;
+    }
+    
     const options = this.viewModel.data?.options;
     if (!options || options.length === 0) {
       console.log('⚠️ No hay opciones disponibles');
