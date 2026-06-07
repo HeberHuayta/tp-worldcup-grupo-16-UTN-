@@ -163,7 +163,7 @@
       </div>
     </div>
 
-    <div *ngIf="viewOnlyMode" class="view-only-banner">
+    <div *ngIf="viewOnlyMode && viewModel.data?.isFinished" class="view-only-banner">
       <div class="view-only-content">
         <span>👁️ (Modo vista - Revisando detalles del partido)</span>
         <button *ngIf="!viewModel.data?.isFinished" (click)="exitViewOnlyMode()" class="exit-view-btn">

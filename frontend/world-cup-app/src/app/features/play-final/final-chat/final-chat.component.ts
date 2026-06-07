@@ -33,6 +33,20 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
   onViewMatchDetails(): void {
     this.viewOnlyMode = true;
   }
+  showFinalOverlay: boolean = true;
+
+  // Método para cerrar detalles y volver al overlay
+  onCloseDetails(): void {
+    this.viewOnlyMode = false;
+    this.showFinalOverlay = true;
+  }
+
+  // Método para jugar otra final (reemplaza onStartFinal cuando está terminado)
+  onPlayAnotherFinal(): void {
+    this.viewOnlyMode = false;
+    this.showFinalOverlay = false;
+    this.onStartFinal();
+  }
   userInput: string = '';
   private subscription: Subscription = new Subscription();
   private shouldScrollToBottom = false;
