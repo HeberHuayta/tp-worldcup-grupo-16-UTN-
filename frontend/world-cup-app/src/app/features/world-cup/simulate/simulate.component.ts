@@ -26,7 +26,7 @@ export class SimulatePageComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     const normalizedStatus = (status ?? '').trim().toUpperCase();
-
+    console.log("normalizedStatus: ", normalizedStatus)
     switch (normalizedStatus) {
       case 'READY_FOR_FINAL':
         return 'Lista para la final';

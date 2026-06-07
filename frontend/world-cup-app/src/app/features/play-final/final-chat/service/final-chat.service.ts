@@ -82,8 +82,7 @@ export class FinalChatService extends BaseApiService {
         }).pipe(
             tap(({ final, strategies, formations }) => {
             const finalData = final.data;
-            
-            // 🔄 Recuperar historial guardado
+            const userTeamId = finalData.teamId;
             const savedMessages = this.loadMessagesFromStorage(finalData.matchId);
             
             const strategyCatalog = strategies.data.map(s => ({
@@ -96,17 +95,42 @@ export class FinalChatService extends BaseApiService {
                 formation: f.formation,
                 description: f.description,
             }));
+
+            const messagesWithRole = savedMessages 
+                ? this.addBubbleRole(savedMessages, userTeamId)
+                : this.addBubbleRole(finalData.messageItems, userTeamId);
             
             this.updateState({
                 data: {
                 ...finalData,
-                messageItems: savedMessages || finalData.messageItems, // Usar guardado o el actual
+                messageItems: messagesWithRole,
                 strategyCatalog: strategyCatalog,
                 formationCatalog: formationCatalog,
                 }
             });
+            }),
+            catchError((error) => {
+                console.error('❌ Error loading current final or catalogs:', error);
+                this.updateState({ errorMessage: 'Error al cargar la final activa' });
+                return of(null);
             })
         ).subscribe();
+    }
+
+    private addBubbleRole(messages: any[], userTeamId: string | undefined): any[] {
+        return messages.map(msg => ({
+            ...msg,
+            bubbleRole: msg.teamId === userTeamId ? 'user' : 'system'
+        }));
+    }
+
+    private filterUserMessages(messages: any[], userTeamId: string | undefined): any[] {
+        return messages.filter(msg => {
+            // Los mensajes del sistema (relator) siempre se muestran
+            if (msg.teamId !== userTeamId) return true;
+            // Del usuario, solo mostrar la acción que eligió (tipo PLAYER_ACTION)
+            return msg.type === 'PLAYER_ACTION';
+        });
     }
 
     startFinal(): void {
@@ -119,13 +143,17 @@ export class FinalChatService extends BaseApiService {
         }).pipe(
             tap(({ final, strategies, formations }) => {
             const finalData = final.data;
-            
+            const userTeamId = finalData.teamId;
+      
+            const filteredMessages = finalData.messageItems.filter(msg => msg.teamId !== userTeamId);
+            //Usar var de abajo para filtrar primeros mensajes
+            const messagesWithRole = this.addBubbleRole(filteredMessages, userTeamId);
+
             const strategyCatalog = strategies.data.map(s => ({
                 strategy: s.strategy,
                 strategyLabel: s.strategy,
                 description: s.description,
             }));
-            
             const formationCatalog = formations.data.map(f => ({
                 formation: f.formation,
                 description: f.description,
@@ -136,7 +164,7 @@ export class FinalChatService extends BaseApiService {
                 ...finalData,
                 strategyCatalog: strategyCatalog,
                 formationCatalog: formationCatalog,
-                messageItems: finalData.messageItems, // ✅ Mensajes iniciales
+                messageItems: finalData.messageItems,
                 },
                 showNoFinalState: false,
             });
@@ -158,11 +186,15 @@ export class FinalChatService extends BaseApiService {
                 tap(response => {
                     const currentData = this.viewModel$.value.data;
                     const newData = response.data;
-                    
-                    // Acumular mensajes
+                    const userTeamId = newData.teamId || currentData?.teamId;
+
+                    // const newMessagesWithRole = this.addBubbleRole(newData.messageItems, userTeamId);
+                    //MSG Filtrados
+                    const filteredNewMessages = this.filterUserMessages(newData.messageItems, userTeamId);
+                    const newMessagesWithRole = this.addBubbleRole(filteredNewMessages, userTeamId);
                     const accumulatedMessages = [
                         ...(currentData?.messageItems || []),
-                        ...newData.messageItems,
+                        ...newMessagesWithRole,
                     ];
                     
                     // Guardar en localStorage
@@ -189,10 +221,9 @@ export class FinalChatService extends BaseApiService {
     
 
     selectStrategy(strategy: string): void {
-        this.post<any>('/final-match/strategies', { strategy })
+        this.post<any>('/final-match/select-strategy', { strategy })
             .pipe(
             tap(() => {
-                // Actualizar el estado localmente (optimista)
                 const currentData = this.viewModel$.value.data;
                 if (currentData) {
                 this.updateState({
@@ -208,7 +239,7 @@ export class FinalChatService extends BaseApiService {
     }
 
     selectFormation(formation: string): void {
-        this.post<any>('/final-match/formations', { formation })
+        this.post<any>('/final-match/select-formation', { formation })
             .pipe(
             tap(() => {
                 const currentData = this.viewModel$.value.data;

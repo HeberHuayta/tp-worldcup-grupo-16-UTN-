@@ -5,9 +5,13 @@
        ═══════════════════════════════════════════════════════════════ */
     :root {
       /* ── Team palette (default: Generic) ── */
-      --team-primary:     #455A64;   /* main brand color            */
-      --team-secondary:   #607D8B;   /* contrast / secondary color  */
-      --team-accent:      #90A4AE;   /* darker shade, buttons, etc. */
+      /* Personalización de colores del equipo */
+      --ecu-yellow: #FFD100;
+      --ecu-blue: #0072CE;
+      --ecu-red: #EF3340;
+      --team-primary:     #EF3340;   /* main brand color            */
+      --team-secondary:   #FFD100;   /* contrast / secondary color  */
+      --team-accent:      #0072CE;   /* darker shade, buttons, etc. */
       --team-dark:        #263238;   /* darkest shade, gradients    */
       --team-text-light:  #FFFFFF;   /* text on primary background  */
       --team-text-dark:   #212121;   /* text on light background    */
