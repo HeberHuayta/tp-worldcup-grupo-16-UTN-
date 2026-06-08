@@ -57,37 +57,26 @@ export class SimulateService extends BaseApiService {
 
   runSimulation(): void {
     if (this.pageState.simulating) {
-      console.log('⚠️ Ya hay una simulación en curso');
       return;
     }
 
     const lang = this.getCurrentLang();
-    console.log('🚀 Ejecutando simulación con lang:', lang);
-    
     this.pageState.lang = lang;
     this.pageState.simulating = true;
     this.pageState.errorMessage = '';
 
     this.post<SimulationApiResponse>('/world-cup/simulate')
       .pipe(
-        tap(response => {
-          console.log('📥 Respuesta de simulación:', response);
-        }),
         map((response) => response.data),
         map((simulation) => this.normalizeSimulation(simulation)),
         tap((simulation) => {
-          console.log('✅ Simulación normalizada:', simulation);
           this.pageState.simulation = simulation;
         }),
         tap(() => (this.pageState.showNoSimulationState = false)),
         tap(() => this.appContextService.notifyWorldCupDataChanged()),
         catchError((error: HttpErrorResponse) => {
           console.error('❌ Error en simulación:', error);
-          console.log('📊 Status code:', error.status);
-          console.log('📊 Error body:', error.error);
-          
           if (this.isSimulationUnavailableError(error)) {
-            console.log('⚠️ Error de simulación no disponible');
             this.pageState.simulation = null;
             this.pageState.showNoSimulationState = true;
             this.pageState.errorMessage = '';
@@ -98,7 +87,6 @@ export class SimulateService extends BaseApiService {
           return of(undefined);
         }),
         finalize(() => {
-          console.log('🏁 Simulación finalizada');
           this.pageState.simulating = false;
         }),
       )
@@ -107,20 +95,14 @@ export class SimulateService extends BaseApiService {
 
   private loadCurrentSimulation(): Observable<void> {
     const lang = this.getCurrentLang();
-    console.log('🔄 Cargando simulación actual con lang:', lang);
-    
     this.pageState.lang = lang;
     this.pageState.loading = true;
     this.pageState.errorMessage = '';
 
     return this.get<SimulationApiResponse>('/world-cup/current', { lang }).pipe(
-      tap(response => {
-        console.log('📥 Respuesta de /world-cup/current:', response);
-      }),
       map((response) => response.data),
       map((simulation) => this.normalizeSimulation(simulation)),
       tap((simulation) => {
-        console.log('✅ Simulación actual normalizada:', simulation);
         this.pageState.simulation = simulation;
       }),
       tap(() => (this.pageState.showNoSimulationState = false)),
@@ -129,7 +111,6 @@ export class SimulateService extends BaseApiService {
         console.error('❌ Error cargando simulación actual:', error);
         
         if (this.isSimulationUnavailableError(error)) {
-          console.log('⚠️ Simulación no disponible, mostrando estado vacío');
           this.pageState.simulation = null;
           this.pageState.showNoSimulationState = true;
           this.pageState.errorMessage = '';
@@ -142,7 +123,6 @@ export class SimulateService extends BaseApiService {
         return of(undefined);
       }),
       finalize(() => {
-        console.log('🏁 Carga de simulación finalizada');
         this.pageState.loading = false;
       }),
     );

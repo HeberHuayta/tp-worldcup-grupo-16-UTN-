@@ -73,18 +73,7 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     this.subscription = this.finalChatService.getViewModel().subscribe(vm => {
       this.viewModel = vm;
       this.shouldScrollToBottom = true;
-      this.cdr.detectChanges(); //Detecta cambio y lo actualiza en tiempo real de estrategia o posiciones
-      if (vm.data) {
-        console.log('📊 Data recibida en componente:', {
-          matchId: vm.data.matchId,
-          teamStrategy: vm.data.teamStrategy,
-          teamFormation: vm.data.teamFormation,
-          strategyCatalog: vm.data.strategyCatalog?.map(s => s.strategy),
-          formationCatalog: vm.data.formationCatalog?.map(f => f.formation),
-        });
-      } else {
-        console.log('⚠️ Data es null');
-      }
+      this.cdr.detectChanges();
     });
     this.finalChatService.initialize();
   }
@@ -101,13 +90,11 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
   }
 
   onStartFinal(): void {
-    console.log('🔥 Iniciando final...');
     this.finalChatService.startFinal();
     this.userInput = '';
   }
 
   onPlayTurn(optionIndex: number): void {
-    console.log('🎮 Jugando turno con opción:', optionIndex);
     this.finalChatService.playTurn(optionIndex);
   }
 
@@ -128,7 +115,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     );
     
     if (isAbandonIntent) {
-      console.log('🚪 Intento de abandono detectado:', text);
       this.onAbandonMatch();
       this.userInput = '';
       return;
@@ -136,7 +122,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     
     const options = this.viewModel.data?.options;
     if (!options || options.length === 0) {
-      console.log('⚠️ No hay opciones disponibles');
       return;
     }
     
@@ -145,10 +130,8 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     );
     
     if (matchedOption) {
-      console.log('✅ Coincidencia encontrada:', matchedOption);
       this.finalChatService.playTurn(matchedOption.index);
     } else {
-      console.log('❌ No se encontró coincidencia para:', text);
       this.viewModel.actionErrorMessage = `"${text}" no es una acción válida. Usa: ${options.map(o => o.label.toLowerCase()).join(', ')}`;
       setTimeout(() => {
         if (this.viewModel.actionErrorMessage) {
@@ -161,8 +144,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
 
   onSelectStrategy(strategy: string): void {
     if (strategy && this.viewModel.data) {
-      console.log('📋 Cambiando estrategia a:', strategy);
-      
       const oldStrategy = this.viewModel.data.teamStrategy;
       const strategyLabel = this.viewModel.data.strategyCatalog?.find(s => s.strategy === strategy)?.strategyLabel || strategy;
       const oldStrategyLabel = this.viewModel.data.strategyCatalog?.find(s => s.strategy === oldStrategy)?.strategyLabel || oldStrategy;
@@ -175,8 +156,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
   // Formación - recibe string directamente
   onSelectFormation(formation: string): void {
     if (formation && this.viewModel.data) {
-      console.log('📋 Cambiando formación a:', formation);
-      
       const oldFormation = this.viewModel.data.teamFormation;
       
       this.showTemporaryMessage(`🔄 Cambiaste la formación de "${oldFormation}" a "${formation}"`);

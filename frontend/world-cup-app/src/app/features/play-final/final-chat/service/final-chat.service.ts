@@ -44,21 +44,14 @@ export class FinalChatService extends BaseApiService {
         ).pipe(
             tap((response) => {
             const status = response.data;
-            console.log('📊 [loadStatus] Status response:', status);
-            
-            // Caso 1: Hay una final activa → cargarla
             if (status.hasActiveFinal && status.matchId) {
-                console.log('🎮 [loadStatus] Caso 1: Final activa detectada, matchId:', status.matchId);
                 this.loadCurrentFinal(status.matchId);
                 return;
             }
             
-            // Caso 2: No hay final activa, pero hay una final guardada (terminada)
             const lastFinal = this.loadLastFinishedFinal();
             if (lastFinal && lastFinal.data) {
-                console.log('📂 [loadStatus] Caso 2: Cargando última final jugada:', lastFinal.matchId);
                 
-                // Obtener catálogos para la vista
                 forkJoin({
                 strategies: this.get<any[]>('/final-match/strategies'),
                 formations: this.get<any[]>('/final-match/formations'),
@@ -92,9 +85,7 @@ export class FinalChatService extends BaseApiService {
             }
             
             // Caso 3: No hay final activa ni guardada → mostrar mensaje "sin final"
-            const canStartNewFinal = status.canStartFinal && !status.hasActiveFinal;
-            console.log('🎮 Sin final disponible, canStartNewFinal:', canStartNewFinal);
-            
+            const canStartNewFinal = status.canStartFinal && !status.hasActiveFinal;            
             this.updateState({
                 showNoFinalState: canStartNewFinal,
                 data: null,
@@ -122,79 +113,60 @@ export class FinalChatService extends BaseApiService {
     }
 
     private loadCurrentFinal(matchId: string): void {
-        
-          console.log('🔄 [loadCurrentFinal] Iniciando para matchId:', matchId);
-
-        console.log('🔄 Cargando final actual con matchId:', matchId);
         forkJoin({
             final: this.get<FinalChatApiResponse>('/final-match/current'),
             strategies: this.get<any[]>('/final-match/strategies'),
             formations: this.get<any[]>('/final-match/formations'),
         }).pipe(
             tap(({ final, strategies, formations }) => {
-            const finalData = final.data;
-            console.log('🔑 matchId actual de la API:', finalData.matchId);
-console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(finalData.matchId));
-            console.log('📦 [loadCurrentFinal] finalData de la API:', {
-                matchId: finalData.matchId,
-                teamStrategy: finalData.teamStrategy,
-                teamFormation: finalData.teamFormation,
-            });
-            if (!finalData) {
-                console.warn('⚠️ No hay datos de final actual');
-                this.updateState({ data: null, showNoFinalState: true });
-                return;
-            }
-            
-            const userTeamId = finalData.teamId;
-            let savedMessages = this.loadMessagesFromStorage(finalData.matchId);
-            
-            // Si no hay mensajes guardados, usar los actuales y filtrar marcadores
-            if (!savedMessages) {
-                savedMessages = this.filterScoreMessages(finalData.messageItems);
-            }
-            
-            const strategyCatalog = strategies.data.map(s => ({
-                strategy: s.strategy,
-                strategyLabel: s.strategy,
-                description: s.description,
-            }));
-            
-            const formationCatalog = formations.data.map(f => ({
-                formation: f.formation,
-                description: f.description,
-            }));
+                const finalData = final.data;
+                if (!finalData) {
+                    console.warn('⚠️ No hay datos de final actual');
+                    this.updateState({ data: null, showNoFinalState: true });
+                    return;
+                }
+                
+                const userTeamId = finalData.teamId;
+                let savedMessages = this.loadMessagesFromStorage(finalData.matchId);
+                
+                // Si no hay mensajes guardados, usar los actuales y filtrar marcadores
+                if (!savedMessages) {
+                    savedMessages = this.filterScoreMessages(finalData.messageItems);
+                }
+                
+                const strategyCatalog = strategies.data.map(s => ({
+                    strategy: s.strategy,
+                    strategyLabel: s.strategy,
+                    description: s.description,
+                }));
+                
+                const formationCatalog = formations.data.map(f => ({
+                    formation: f.formation,
+                    description: f.description,
+                }));
 
-            const messagesWithRole = this.addBubbleRole(savedMessages, userTeamId);
-            // Carga tácticas guardadas en caso de haber
-            const savedTactics = this.loadTacticsFromStorage(finalData.matchId);
-                  console.log('💾 [loadCurrentFinal] savedTactics desde localStorage:', savedTactics);
+                const messagesWithRole = this.addBubbleRole(savedMessages, userTeamId);
+                // Carga tácticas guardadas en caso de haber
+                const savedTactics = this.loadTacticsFromStorage(finalData.matchId);
+                let teamStrategy = finalData.teamStrategy;
+                let teamFormation = finalData.teamFormation;
 
-            let teamStrategy = finalData.teamStrategy;
-            let teamFormation = finalData.teamFormation;
-
-            if (savedTactics) {
-                teamStrategy = savedTactics.strategy;
-                teamFormation = savedTactics.formation;
-                console.log('🔄 Aplicando tácticas guardadas:', savedTactics);
-            }
-            this.updateState({
-                data: {
-                ...finalData,
-                messageItems: messagesWithRole,
-                strategyCatalog: strategyCatalog,
-                formationCatalog: formationCatalog,
-                teamStrategy: teamStrategy,
-                teamStrategyLabel: teamStrategy,
-                teamFormation: teamFormation,
-                },
-                showNoFinalState: false,
-            });
-
-            console.log('✅ [loadCurrentFinal] Estado actualizado con:', {
-                teamStrategy,
-                teamFormation,
-            });
+                if (savedTactics) {
+                    teamStrategy = savedTactics.strategy;
+                    teamFormation = savedTactics.formation;
+                }
+                this.updateState({
+                    data: {
+                    ...finalData,
+                    messageItems: messagesWithRole,
+                    strategyCatalog: strategyCatalog,
+                    formationCatalog: formationCatalog,
+                    teamStrategy: teamStrategy,
+                    teamStrategyLabel: teamStrategy,
+                    teamFormation: teamFormation,
+                    },
+                    showNoFinalState: false,
+                });
             }),
             catchError((error) => {
             console.error('❌ Error loading current final or catalogs:', error);
@@ -240,33 +212,16 @@ console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(
         return messages.filter(msg => {
             // Filtrar solo si es tipo INFO y contiene "Marcador:"
             if (msg.type === 'INFO' && msg.text?.includes('Marcador:')) {
-            console.log('🔇 Filtrado mensaje de marcador:', msg.text);
             return false;
             }
             return true;
         });
     }
-    private filterUserMessages(messages: any[], userTeamId: string | undefined): any[] {
-        return messages.filter(msg => {
-            // Filtrar mensajes de marcador (ruido visual innecesario)
-            if (msg.type === 'INFO' && msg.text?.includes('Marcador:')) {
-            return false;
-            }
-            
-            // Los mensajes del sistema (relator) siempre se muestran
-            if (msg.teamId !== userTeamId) return true;
-            
-            // Del usuario, solo mostrar la acción que eligió (tipo PLAYER_ACTION)
-            return msg.type === 'PLAYER_ACTION';
-        });
-    }
 
     startFinal(): void {
-          console.log('🚨🚨🚨 [startFinal] LLAMADA DETECTADA - Esto NO debería ejecutarse al recargar la página');
-  console.trace(); // Esto mostrará quién llamó a startFinal
+          console.trace();
 
         localStorage.removeItem('last_finished_final');
-        // Limpiar tácticas de la final anterior si existen
         const currentMatchId = this.viewModel$.value.data?.matchId;
         if (currentMatchId) {
             this.clearTacticsFromStorage(currentMatchId);
@@ -331,7 +286,6 @@ console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(
                 const newData = response.data;
                 const userTeamId = newData.teamId || currentData?.teamId;
                 
-                // Filtrar mensajes de marcador de los nuevos mensajes
                 const filteredNewMessages = this.filterScoreMessages(newData.messageItems);
                 const newMessagesWithRole = this.addBubbleRole(filteredNewMessages, userTeamId);
                 
@@ -380,47 +334,37 @@ console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(
     
 
     selectStrategy(strategy: string): void {
-        console.log('🎯 [selectStrategy] Cambiando estrategia a:', strategy);
-        console.log('🎯 [selectStrategy] currentData antes:', {
-            teamStrategy: this.viewModel$.value.data?.teamStrategy,
-            teamFormation: this.viewModel$.value.data?.teamFormation,
-            matchId: this.viewModel$.value.data?.matchId,
-        });
         this.post<any>('/final-match/select-strategy', { strategy })
             .pipe(
             tap((response) => {
                 const currentData = this.viewModel$.value.data;
                 if (currentData) {
-                              console.log('✅ [selectStrategy] Respuesta del POST:', response);
+                    const confirmMessage = {
+                        type: 'INFO',
+                        text: `✅ Estrategia cambiada a "${strategy}"`,
+                        minute: currentData.minute,
+                        turn: currentData.turn,
+                        teamId: currentData.teamId,
+                        teamName: currentData.teamName,
+                        playerName: null,
+                        bubbleRole: 'system' as const,
+                        icon: '⚙️'
+                    };
+                    
+                    const newMessages = [...currentData.messageItems, confirmMessage];
+                    
+                    // Guardar mensajes y tácticas en localStorage
+                    this.saveMessagesToStorage(currentData.matchId, newMessages);
+                    this.saveTacticsToStorage(currentData.matchId, strategy, currentData.teamFormation);
 
-                const confirmMessage = {
-                    type: 'INFO',
-                    text: `✅ Estrategia cambiada a "${strategy}"`,
-                    minute: currentData.minute,
-                    turn: currentData.turn,
-                    teamId: currentData.teamId,
-                    teamName: currentData.teamName,
-                    playerName: null,
-                    bubbleRole: 'system' as const,
-                    icon: '⚙️'
-                };
-                
-                const newMessages = [...currentData.messageItems, confirmMessage];
-                
-                // Guardar mensajes y tácticas en localStorage
-                this.saveMessagesToStorage(currentData.matchId, newMessages);
-                          console.log('💾 [selectStrategy] Tácticas guardadas en localStorage');
-
-                this.saveTacticsToStorage(currentData.matchId, strategy, currentData.teamFormation);
-
-                this.updateState({
-                    data: { 
-                    ...currentData, 
-                    teamStrategy: strategy, 
-                    teamStrategyLabel: strategy,
-                    messageItems: newMessages
-                    }
-                });
+                    this.updateState({
+                        data: { 
+                        ...currentData, 
+                        teamStrategy: strategy, 
+                        teamStrategyLabel: strategy,
+                        messageItems: newMessages
+                        }
+                    });
                 }
             }),
             catchError(() => {
@@ -473,7 +417,6 @@ console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(
     private saveTacticsToStorage(matchId: string, strategy: string, formation: string): void {
         const tactics = { strategy, formation, timestamp: Date.now() };
         localStorage.setItem(`final_tactics_${matchId}`, JSON.stringify(tactics));
-        console.log('💾 Tácticas guardadas:', tactics);
     }
 
     // Cargar tácticas guardadas
@@ -481,7 +424,6 @@ console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(
         const stored = localStorage.getItem(`final_tactics_${matchId}`);
         if (stored) {
             const parsed = JSON.parse(stored);
-            console.log('📂 Tácticas cargadas:', parsed);
             return { strategy: parsed.strategy, formation: parsed.formation };
         }
         return null;
@@ -497,17 +439,14 @@ console.log('🔑 matchId de tácticas guardadas:', this.loadTacticsFromStorage(
     }
     private saveLastFinishedFinal(finalData: any): void {
         localStorage.setItem('last_finished_final', JSON.stringify(finalData));
-        console.log('💾 Última final guardada en localStorage:', finalData.matchId);
     }
 
     private loadLastFinishedFinal(): any | null {
         const stored = localStorage.getItem('last_finished_final');
         if (stored) {
             const parsed = JSON.parse(stored);
-            console.log('📂 Última final cargada de localStorage:', parsed.matchId);
             return parsed;
         }
-        console.log('📂 No hay última final guardada');
         return null;
     }
 }
