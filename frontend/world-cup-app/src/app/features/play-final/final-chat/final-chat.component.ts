@@ -102,7 +102,7 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     const text = this.userInput.trim();
     if (!text) return;
     
-    // 🔥 Palabras clave para abandonar
+    // Palabras clave para abandonar
     const abandonKeywords = [
         'salir', 'abandonar', 'rendirse', 'retirarse', 'irse',
         'quit', 'abandon', 'leave', 'exit', 'salir partido',
@@ -141,7 +141,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     }
     this.userInput = '';
   }
-
   onSelectStrategy(strategy: string): void {
     if (strategy && this.viewModel.data) {
       const oldStrategy = this.viewModel.data.teamStrategy;
@@ -152,8 +151,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
       this.finalChatService.selectStrategy(strategy);
     }
   }
-
-  // Formación - recibe string directamente
   onSelectFormation(formation: string): void {
     if (formation && this.viewModel.data) {
       const oldFormation = this.viewModel.data.teamFormation;
@@ -163,7 +160,7 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     }
   }
 
-  // Método para mostrar mensaje temporal (como si fuera del sistema)
+  // Método para mostrar mensaje temporal
   private showTemporaryMessage(text: string): void {
     const tempMessage = {
       type: 'INFO',
@@ -176,8 +173,6 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
       bubbleRole: 'system',
       icon: '⚙️'
     };
-    
-    // Agregar mensaje temporal al chat (solo visual, no persiste)
     const currentMessages = [...(this.viewModel.data?.messageItems || [])];
     const updatedData = {
       ...this.viewModel.data,
@@ -187,7 +182,7 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     this.viewModel = { ...this.viewModel, data: updatedData as any };
     this.shouldScrollToBottom = true;
     
-    // Opcional: eliminar el mensaje después de 3 segundos
+    // Eliminamos el mensaje después de 3 segundos
     setTimeout(() => {
       if (this.viewModel.data) {
         const filteredMessages = this.viewModel.data.messageItems.filter(m => m !== tempMessage);
