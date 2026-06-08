@@ -6,10 +6,6 @@
       <p>Ecuador vs {{ viewModel.data?.opponentName || '???' }}</p>
     </div>
 
-    <!-- Estado de carga -->
-    <div *ngIf="viewModel.loading" class="loading">
-      <p>Cargando...</p>
-    </div>
 
     <!-- Error general -->
     <div *ngIf="viewModel.errorMessage" class="error">

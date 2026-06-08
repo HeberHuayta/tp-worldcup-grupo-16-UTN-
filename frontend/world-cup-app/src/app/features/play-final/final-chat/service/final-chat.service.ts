@@ -1,10 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, forkJoin, of, tap } from 'rxjs';
 import { BaseApiService } from 'src/app/core/services/base-api.service';
-import {
-    FinalChatApiResponse,
-    FinalChatTeamsPreviewApiResponse,
-} from '../model/final-chat-api.interface';
+import {FinalChatApiResponse} from '../model/final-chat-api.interface';
 import { FinalChatViewModel } from '../model/final-chat-view-model.interface';
 @Injectable({ providedIn: 'root' })
 
@@ -74,7 +71,7 @@ export class FinalChatService extends BaseApiService {
                         messageItems: lastFinal.messageItems || lastFinal.data.messageItems,
                         strategyCatalog: strategyCatalog,
                         formationCatalog: formationCatalog,
-                        isFinished: true, // Asegurar que se muestre como finalizado
+                        isFinished: true,
                     },
                     showNoFinalState: false,
                     loading: false,
@@ -84,7 +81,6 @@ export class FinalChatService extends BaseApiService {
                 return;
             }
             
-            // Caso 3: No hay final activa ni guardada → mostrar mensaje "sin final"
             const canStartNewFinal = status.canStartFinal && !status.hasActiveFinal;            
             this.updateState({
                 showNoFinalState: canStartNewFinal,
@@ -120,7 +116,7 @@ export class FinalChatService extends BaseApiService {
         }).pipe(
             tap(({ final, strategies, formations }) => {
                 const finalData = final.data;
-                if (!finalData) {
+                if (!matchId) {
                     console.warn('⚠️ No hay datos de final actual');
                     this.updateState({ data: null, showNoFinalState: true });
                     return;
@@ -178,9 +174,7 @@ export class FinalChatService extends BaseApiService {
 
     private addBubbleRole(messages: any[], userTeamId: string | undefined): any[] {
         return messages.map(msg => {
-            // Determinar bubbleRole según la lógica definida
             let bubbleRole: 'user' | 'system' = 'system';
-            
             // Solo los mensajes de tipo PLAYER_ACTION del equipo del usuario van a la derecha
             if (msg.type === 'PLAYER_ACTION' && msg.teamId === userTeamId) {
             bubbleRole = 'user';
@@ -253,10 +247,8 @@ export class FinalChatService extends BaseApiService {
                 description: f.description,
             }));
             
-            // Guarda la táctica inicial que viene de la API
             this.saveTacticsToStorage(finalData.matchId, finalData.teamStrategy, finalData.teamFormation);
 
-            
             this.updateState({
                 data: {
                 ...finalData,
@@ -353,7 +345,7 @@ export class FinalChatService extends BaseApiService {
                     
                     const newMessages = [...currentData.messageItems, confirmMessage];
                     
-                    // Guardar mensajes y tácticas en localStorage
+                    // Guardar elección en localStorage
                     this.saveMessagesToStorage(currentData.matchId, newMessages);
                     this.saveTacticsToStorage(currentData.matchId, strategy, currentData.teamFormation);
 
@@ -394,7 +386,7 @@ export class FinalChatService extends BaseApiService {
                 
                 const newMessages = [...currentData.messageItems, confirmMessage];
                 
-                // Guardar mensajes y tácticas en localStorage
+                // Guardar elección en localStorage
                 this.saveMessagesToStorage(currentData.matchId, newMessages);
                 this.saveTacticsToStorage(currentData.matchId, currentData.teamStrategy, formation);
                 
