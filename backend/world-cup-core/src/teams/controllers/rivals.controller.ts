@@ -2,18 +2,23 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RivalsService } from '../services/rivals.service';
 import { TeamRivalApiItem } from '../services/model/rivals-service.interface';
+import { AbstractController } from 'src/basic/abstract.controller';
 
 
 @ApiTags('my-team')
 @Controller('my-team')
-export class RivalsController {
+export class RivalsController extends AbstractController{
 
-  constructor(private readonly rivalsService: RivalsService) {}
+  constructor(private readonly rivalsService: RivalsService) {
+    super()
+  }
 
   @Get("rivals")
   @ApiOperation({summary: "Get historical rivals"})
-  public async getRivals(): Promise<TeamRivalApiItem[]> {
+  public async getRivals() {
 
-    return this.rivalsService.getRivals()
+    const rivals = await this.rivalsService.getRivals()
+
+    return this.createOkResponse(rivals)
   }
 }
