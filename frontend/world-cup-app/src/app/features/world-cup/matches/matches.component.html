@@ -1,6 +1,122 @@
-<section class="card">
-  <div class="card-header">
-    <span class="card-title">Partidos</span>
+<div class="matches-container">
+  <!-- Header / Title -->
+  <div class="matches-header">
+    <div class="header-info">
+      <h1>Detalles de Partidos</h1>
+      <p class="subtitle">Seguimiento y telemetría de todos los encuentros del Mundial 2026</p>
+    </div>
+    
+    <!-- Stats Banner -->
+    <div class="stats-banner" *ngIf="!pageState.loading && !pageState.showNoSimulationState">
+      <div class="stat-card">
+        <span class="stat-value">{{ pageState.totalMatches }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card played">
+        <span class="stat-value">{{ pageState.playedMatches }}</span>
+        <span class="stat-label">Jugados</span>
+      </div>
+      <div class="stat-card pending">
+        <span class="stat-value">{{ pageState.pendingMatches }}</span>
+        <span class="stat-label">Pendientes</span>
+      </div>
+    </div>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
-</section>
+
+  <!-- Loading State -->
+  <div class="state-container loading-state" *ngIf="pageState.loading">
+    <div class="spinner"></div>
+    <p>Cargando encuentros del mundial...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="state-container error-state" *ngIf="pageState.errorMessage && !pageState.loading">
+    <span class="error-icon">⚠️</span>
+    <p>{{ pageState.errorMessage }}</p>
+  </div>
+
+  <!-- Empty / No Simulation State -->
+  <div class="state-container empty-state" *ngIf="pageState.showNoSimulationState && !pageState.loading">
+    <span class="empty-icon">🏆</span>
+    <h2>Mundial no simulado aún</h2>
+    <p>Debes simular el transcurso del Mundial primero para poder visualizar los detalles y resultados de los partidos.</p>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" *ngIf="!pageState.loading && !pageState.showNoSimulationState && !pageState.errorMessage">
+    <!-- Stage Filters -->
+    <div class="stage-filters">
+      <button 
+        *ngFor="let stage of pageState.stages" 
+        [class.active]="pageState.selectedStage === stage.stage"
+        (click)="onSelectStage(stage.stage)"
+        class="filter-btn"
+      >
+        <span class="stage-name">{{ stage.label }}</span>
+        <span class="stage-count">{{ stage.count }}</span>
+      </button>
+    </div>
+
+    <!-- Match Grid / List -->
+    <div class="matches-list" *ngIf="pageState.matches.length > 0; else noMatches">
+      <div class="match-card" *ngFor="let match of pageState.matches" [class.pending-match]="match.isPending">
+        
+        <!-- Card Header: Stage & Code -->
+        <div class="match-card-header">
+          <span class="stage-badge">{{ match.stageLabel }} <span *ngIf="match.groupName">(Grupo {{ match.groupName }})</span></span>
+          <span class="match-code">{{ match.matchCode }}</span>
+        </div>
+
+        <!-- Card Body: Teams and Score -->
+        <div class="match-vs-area">
+          <!-- Home Team -->
+          <div class="team-info home-team" [class.winner]="match.winnerTeamId === match.homeTeamId">
+            <span class="team-flag">{{ match.homeFlag }}</span>
+            <span class="team-name">{{ match.homeTeamName }}</span>
+          </div>
+
+          <!-- Score / VS -->
+          <div class="score-container">
+            <span class="score-text">{{ match.scoreLabel }}</span>
+            <span class="penalty-text" *ngIf="match.penaltyLabel">{{ match.penaltyLabel }}</span>
+            <span class="resolution-badge" *ngIf="!match.isPending">{{ match.resolutionLabel }}</span>
+          </div>
+
+          <!-- Away Team -->
+          <div class="team-info away-team" [class.winner]="match.winnerTeamId === match.awayTeamId">
+            <span class="team-name">{{ match.awayTeamName }}</span>
+            <span class="team-flag">{{ match.awayFlag }}</span>
+          </div>
+        </div>
+
+        <!-- Goals & Incidents Summary -->
+        <div class="match-details" *ngIf="match.goalsSummary || match.cardsSummary || match.playerOfMatchName">
+          <!-- Goals -->
+          <div class="detail-row" *ngIf="match.goalsSummary">
+            <span class="detail-icon">⚽</span>
+            <span class="detail-text">{{ match.goalsSummary }}</span>
+          </div>
+
+          <!-- Cards -->
+          <div class="detail-row" *ngIf="match.cardsSummary">
+            <span class="detail-icon">🟨</span>
+            <span class="detail-text">{{ match.cardsSummary }}</span>
+          </div>
+
+          <!-- Player of the Match -->
+          <div class="detail-row MVP" *ngIf="match.playerOfMatchName">
+            <span class="detail-icon">⭐</span>
+            <span class="detail-text">MVP: <strong>{{ match.playerOfMatchName }}</strong> ({{ match.playerOfMatchFlag }})</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Matches fallback for filtered view -->
+    <ng-template #noMatches>
+      <div class="state-container no-matches-state">
+        <p>No se encontraron partidos para la fase seleccionada.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
