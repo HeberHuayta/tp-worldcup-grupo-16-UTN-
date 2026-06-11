@@ -1,14 +1,67 @@
 <section class="card">
   <div class="card-header">
-    <span class="card-title">Estado del equipo</span>
+    <span class="card-title">Estado del equipo en la Final</span>
   </div>
 
-  <div *ngIf="errorMessage" class="alert alert-danger" style="color: red; padding: 10px;">
+  <div *ngIf="errorMessage" class="alert-danger">
     {{ errorMessage }}
   </div>
-  <div *ngIf="teamData && !errorMessage">
-    <p>Este componente debe ser desarrollado por el alumno:</p>
-    <h3>Estado del Equipo (Crudo)</h3>
-    <pre>{{ teamData | json }}</pre>
+
+  <div *ngIf="teamData && !errorMessage" class="team-container">
+    
+    <h3>{{ teamData.team?.name || 'Equipo Finalista' }}</h3>
+    
+    <div class="team-info">
+      <p><strong>Entrenador:</strong> {{ teamData.team?.coachName }} ({{ teamData.team?.coachProfile }})</p>
+      <p><strong>Formación:</strong> {{ teamData.team?.formation }}</p>
+      <p><strong>Estrategia:</strong> {{ teamData.team?.strategy }}</p>
+    </div>
+
+    <h4 class="mt-20">Análisis Táctico</h4>
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>Atributo</th>
+          <th>Base</th>
+          <th>Efectivo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ataque</td>
+          <td>{{ teamData.team?.tacticalBreakdown?.baseTeamLine?.attack }}</td>
+          <td>{{ teamData.team?.tacticalBreakdown?.effectiveTeamLine?.attack }}</td>
+        </tr>
+        <tr>
+          <td>Defensa</td>
+          <td>{{ teamData.team?.tacticalBreakdown?.baseTeamLine?.defense }}</td>
+          <td>{{ teamData.team?.tacticalBreakdown?.effectiveTeamLine?.defense }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4 class="mt-30">Resumen de amonestaciones</h4>
+    <div class="team-totals">
+      <p class="m-0">Total Amarillas: <strong class="text-yellow font-lg">{{ teamTotals.yellowCards }}</strong></p>
+      <p class="m-0">Total Rojas: <strong class="text-red font-lg">{{ teamTotals.redCards }}</strong></p>
+    </div>
+
+    <h4>Detalle por Jugador</h4>
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>Jugador</th>
+          <th>Amarillas</th>
+          <th>Rojas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let player of teamData?.playersList">
+          <td>{{ player.playerName }}</td>
+          <td class="text-yellow"><strong>{{ player.yellowCards }}</strong></td>
+          <td class="text-red"><strong>{{ player.redCards }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </section>
