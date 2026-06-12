@@ -21,3 +21,20 @@
     grid-template-columns: 1fr;
   }
 }
+.awards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.award-card {
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  padding: 12px;
+  background-color: #0400ff7c;
+}
+
+.award-card h3 {
+  margin-top: 0;
+}

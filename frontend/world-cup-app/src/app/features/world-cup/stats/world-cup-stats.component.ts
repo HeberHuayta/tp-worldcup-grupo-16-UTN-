@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { WorldCupStatsService } from './service/world-cup-stats.service';
+import { WorldCupStatsApiResponse } from './model/world-cup-stats-api.interface';
+import { StatsAwardItem } from './model/world-cup-stats-api.interface';
 
 @Component({
   selector: 'app-world-cup-stats-page',
@@ -9,8 +11,11 @@ import { WorldCupStatsService } from './service/world-cup-stats.service';
 })
 export class WorldCupStatsPageComponent implements OnInit {
 
-  // Aquí se almacenan las estadísticas recibidas desde el backend.
-  stats: any = null;
+// Estadísticas generales del mundial.
+stats: WorldCupStatsApiResponse | null = null;
+
+// Premios oficiales del mundial.
+awards: StatsAwardItem[] = [];
 
   // Permite saber si la consulta sigue en ejecución.
   loading = true;
@@ -33,20 +38,28 @@ export class WorldCupStatsPageComponent implements OnInit {
 
         // Guardamos únicamente la sección data de la respuesta.
         this.stats = response.data;
-
-        // Finaliza el estado de carga.
-        this.loading = false;
-      },
-
-      // Se ejecuta si ocurre algún error HTTP.
-      error: () => {
-
-        // Mensaje mostrado al usuario.
-        this.error = 'No se pudieron cargar las estadísticas';
-
-        // Finaliza el estado de carga.
-        this.loading = false;
-      },
-    });
+      
+        // Una vez obtenidas las estadísticas,
+        // consultamos también los premios.
+        this.statsService.getAwards().subscribe({
+      
+          // Guardamos los premios.
+          next: (awardsResponse) => {
+            this.awards = awardsResponse.data;
+            this.loading = false;
+          },
+            error: () => {
+              this.loading = false;
+            },
+          });
+        },
+      
+        error: () => {
+      
+          this.error = 'No se pudieron cargar las estadísticas';
+      
+          this.loading = false;
+        },
+      });
   }
 }

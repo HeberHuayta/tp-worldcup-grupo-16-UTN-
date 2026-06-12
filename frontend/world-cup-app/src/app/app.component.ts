@@ -47,7 +47,7 @@ export class AppComponent implements OnInit {
     'route.worldCup.matches.title': 'Partidos',
     'route.worldCup.matches.subtitle': 'Pendiente de desarrollo por el alumno',
     'route.worldCup.stats.title': 'Estadísticas y premios',
-    'route.worldCup.stats.subtitle': 'Pendiente de desarrollo por el alumno',
+    'route.worldCup.stats.subtitle': 'Podio de selecciones, goleadores y premios',
     'route.worldCup.history.title': 'Historial de mundiales',
     'route.worldCup.history.subtitle': 'Pendiente de desarrollo por el alumno',
     'route.final.live.title': 'Eventos en vivo',
