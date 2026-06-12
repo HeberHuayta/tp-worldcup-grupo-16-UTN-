@@ -1,20 +1,126 @@
-.history-card-meta {
+.history-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: Arial, sans-serif;
+}
+
+.history-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.history-header h1 {
+  font-size: 2rem;
+  color: #1a1a2e;
+  margin-bottom: 0.5rem;
+}
+
+.history-subtitle {
+  color: #555;
+  font-size: 1rem;
+}
+
+.state-message {
+  text-align: center;
+  padding: 2rem;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  margin: 2rem 0;
+}
+
+.state-message.loading {
+  background-color: #e8f4fd;
+  color: #2980b9;
+}
+
+.state-message.error {
+  background-color: #fdecea;
+  color: #c0392b;
+}
+
+.state-message.empty {
+  background-color: #f5f5f5;
+  color: #777;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.wc-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.wc-card:hover {
+  transform: translateY(-4px);
+}
+
+.wc-card-header {
+  background: linear-gradient(135deg, #FFD100, #0033A0);
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wc-card-header h2 {
+  color: white;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.wc-edition {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+}
+
+.wc-card-body {
+  padding: 1.2rem 1.5rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  gap: 0.75rem;
 }
 
-.history-badge-id {
-  font-size: 10px;
+.wc-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 0.5rem;
 }
 
-.history-badge-date {
-  font-size: 10px;
+.wc-stat:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
-@media (max-width: 960px) {
-  .history-card-meta {
-    align-items: flex-start;
+.stat-label {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  font-weight: bold;
+  color: #1a1a2e;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .history-header h1 {
+    font-size: 1.5rem;
   }
 }
