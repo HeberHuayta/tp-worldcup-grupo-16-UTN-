@@ -13,9 +13,10 @@ import { SimulationService } from './services/simulation.service';
 import { StatsAwardsService } from './services/stats-awards.service';
 import { WorldCupHistoryService } from './services/world-cup-history.service';
 import { HttpModule } from '@nestjs/axios/dist/http.module';
+import { BasicModule } from '../basic/basic.module';
 
 @Module({
-  imports: [AdminModule, HttpModule],
+  imports: [AdminModule, HttpModule, BasicModule],
   controllers: [
     SimulationController,
     GroupsController,
