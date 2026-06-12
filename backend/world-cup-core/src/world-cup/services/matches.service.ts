@@ -129,6 +129,16 @@ export class MatchesService extends AbstractBaseService {
           return `${teamName}: ` + cards.map((c) => `${c.name || c.playerName || 'Player'} (${c.cardType === 'RED' ? '🟥' : '🟨'} ${c.minute}')`).join(', ');
         };
 
+        const formatSubstitutions = (teamName: string, subs: any[]) => {
+          if (!subs || subs.length === 0) return '';
+          return `${teamName}: ` + subs.map((s) => `${s.playerInName} 🔄 ${s.playerOutName} (${s.minute}')`).join(', ');
+        };
+
+        const formatInjuries = (teamName: string, injuries: any[]) => {
+          if (!injuries || injuries.length === 0) return '';
+          return `${teamName}: ` + injuries.map((i) => `${i.playerName} 🚑 (${i.minute}')`).join(', ');
+        };
+
         const homeGoalsStr = formatGoals(m.homeTeamName, m.homeTeamGoalsDetails || m.homeGoalsDetails || []);
         const awayGoalsStr = formatGoals(m.awayTeamName, m.awayTeamGoalsDetails || m.awayGoalsDetails || []);
         const goalsSummary = [homeGoalsStr, awayGoalsStr].filter(Boolean).join(' | ') || null;
@@ -136,6 +146,14 @@ export class MatchesService extends AbstractBaseService {
         const homeCardsStr = formatCards(m.homeTeamName, m.homeTeamCardsDetails || m.homeCardsDetails || []);
         const awayCardsStr = formatCards(m.awayTeamName, m.awayTeamCardsDetails || m.awayCardsDetails || []);
         const cardsSummary = [homeCardsStr, awayCardsStr].filter(Boolean).join(' | ') || null;
+
+        const homeSubsStr = formatSubstitutions(m.homeTeamName, m.homeTeamSubstitutionsDetails || m.homeSubstitutionsDetails || []);
+        const awaySubsStr = formatSubstitutions(m.awayTeamName, m.awayTeamSubstitutionsDetails || m.awaySubstitutionsDetails || []);
+        const substitutionsSummary = [homeSubsStr, awaySubsStr].filter(Boolean).join(' | ') || null;
+
+        const homeInjuriesStr = formatInjuries(m.homeTeamName, m.homeTeamInjuriesDetails || m.homeInjuriesDetails || []);
+        const awayInjuriesStr = formatInjuries(m.awayTeamName, m.awayTeamInjuriesDetails || m.awayInjuriesDetails || []);
+        const injuriesSummary = [homeInjuriesStr, awayInjuriesStr].filter(Boolean).join(' | ') || null;
 
         return {
           stage: m.stage,
@@ -161,6 +179,8 @@ export class MatchesService extends AbstractBaseService {
           playerOfMatchFlag: null,
           goalsSummary,
           cardsSummary,
+          substitutionsSummary,
+          injuriesSummary,
         };
       });
 

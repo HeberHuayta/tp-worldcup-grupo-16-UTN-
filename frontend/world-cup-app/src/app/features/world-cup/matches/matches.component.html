@@ -57,9 +57,49 @@
       </button>
     </div>
 
+    <!-- Filters Bar (Search & Status) -->
+    <div class="filters-bar">
+      <!-- Search Input -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          [value]="pageState.searchTerm"
+          (input)="onSearch($event)"
+          placeholder="Buscar equipo..."
+          class="search-input"
+        />
+      </div>
+
+      <!-- Status Filters -->
+      <div class="status-filters">
+        <button 
+          [class.active]="pageState.statusFilter === 'ALL'" 
+          (click)="onSelectStatus('ALL')"
+          class="status-btn"
+        >
+          Todos
+        </button>
+        <button 
+          [class.active]="pageState.statusFilter === 'PLAYED'" 
+          (click)="onSelectStatus('PLAYED')"
+          class="status-btn"
+        >
+          Jugados
+        </button>
+        <button 
+          [class.active]="pageState.statusFilter === 'PENDING'" 
+          (click)="onSelectStatus('PENDING')"
+          class="status-btn"
+        >
+          Pendientes
+        </button>
+      </div>
+    </div>
+
     <!-- Match Grid / List -->
-    <div class="matches-list" *ngIf="pageState.matches.length > 0; else noMatches">
-      <div class="match-card" *ngFor="let match of pageState.matches" [class.pending-match]="match.isPending">
+    <div class="matches-list" *ngIf="pageState.filteredMatches.length > 0; else noMatches">
+      <div class="match-card" *ngFor="let match of pageState.filteredMatches" [class.pending-match]="match.isPending">
         
         <!-- Card Header: Stage & Code -->
         <div class="match-card-header">
@@ -90,7 +130,7 @@
         </div>
 
         <!-- Goals & Incidents Summary -->
-        <div class="match-details" *ngIf="match.goalsSummary || match.cardsSummary || match.playerOfMatchName">
+        <div class="match-details" *ngIf="match.goalsSummary || match.cardsSummary || match.substitutionsSummary || match.injuriesSummary || match.playerOfMatchName">
           <!-- Goals -->
           <div class="detail-row" *ngIf="match.goalsSummary">
             <span class="detail-icon">⚽</span>
@@ -101,6 +141,18 @@
           <div class="detail-row" *ngIf="match.cardsSummary">
             <span class="detail-icon">🟨</span>
             <span class="detail-text">{{ match.cardsSummary }}</span>
+          </div>
+
+          <!-- Substitutions -->
+          <div class="detail-row substitution" *ngIf="match.substitutionsSummary">
+            <span class="detail-icon">🔄</span>
+            <span class="detail-text">{{ match.substitutionsSummary }}</span>
+          </div>
+
+          <!-- Injuries -->
+          <div class="detail-row injury" *ngIf="match.injuriesSummary">
+            <span class="detail-icon">🚑</span>
+            <span class="detail-text">{{ match.injuriesSummary }}</span>
           </div>
 
           <!-- Player of the Match -->
@@ -115,7 +167,7 @@
     <!-- No Matches fallback for filtered view -->
     <ng-template #noMatches>
       <div class="state-container no-matches-state">
-        <p>No se encontraron partidos para la fase seleccionada.</p>
+        <p>No se encontraron partidos que coincidan con la búsqueda o filtros seleccionados.</p>
       </div>
     </ng-template>
   </div>

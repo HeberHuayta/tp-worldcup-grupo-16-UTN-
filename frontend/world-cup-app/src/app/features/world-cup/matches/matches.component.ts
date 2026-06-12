@@ -23,4 +23,13 @@ export class MatchesPageComponent implements OnInit {
   onSelectStage(stage: MatchStageCode): void {
     this.pageService.selectStage(stage);
   }
+
+  onSearch(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    this.pageService.setSearchTerm(inputElement.value);
+  }
+
+  onSelectStatus(status: 'ALL' | 'PLAYED' | 'PENDING'): void {
+    this.pageService.setStatusFilter(status);
+  }
 }

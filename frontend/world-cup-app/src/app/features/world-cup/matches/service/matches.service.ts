@@ -21,6 +21,9 @@ export class MatchesService extends BaseApiService {
     playedMatches: 0,
     pendingMatches: 0,
     matches: [],
+    searchTerm: '',
+    statusFilter: 'ALL',
+    filteredMatches: [],
   };
 
   private hasInitialized = false;
@@ -55,6 +58,35 @@ export class MatchesService extends BaseApiService {
     this.loadMatches().subscribe();
   }
 
+  setSearchTerm(term: string): void {
+    this.pageState.searchTerm = term || '';
+    this.applyFilters();
+  }
+
+  setStatusFilter(filter: 'ALL' | 'PLAYED' | 'PENDING'): void {
+    this.pageState.statusFilter = filter;
+    this.applyFilters();
+  }
+
+  private applyFilters(): void {
+    const term = this.pageState.searchTerm.toLowerCase().trim();
+    const status = this.pageState.statusFilter;
+
+    this.pageState.filteredMatches = this.pageState.matches.filter((m) => {
+      const matchesSearch =
+        !term ||
+        m.homeTeamName.toLowerCase().includes(term) ||
+        m.awayTeamName.toLowerCase().includes(term);
+
+      const matchesStatus =
+        status === 'ALL' ||
+        (status === 'PLAYED' && !m.isPending) ||
+        (status === 'PENDING' && m.isPending);
+
+      return matchesSearch && matchesStatus;
+    });
+  }
+
   public loadMatches(): Observable<void> {
     const lang = this.getCurrentLang();
     this.pageState.lang = lang;
@@ -74,12 +106,14 @@ export class MatchesService extends BaseApiService {
         this.pageState.playedMatches = data.playedMatches || 0;
         this.pageState.pendingMatches = data.pendingMatches || 0;
         this.pageState.matches = this.normalizeMatches(data.matches || []);
+        this.applyFilters();
         this.pageState.showNoSimulationState = false;
       }),
       map(() => undefined),
       catchError((error: HttpErrorResponse) => {
         if (this.isSimulationUnavailableError(error)) {
           this.pageState.matches = [];
+          this.pageState.filteredMatches = [];
           this.pageState.showNoSimulationState = true;
           this.pageState.errorMessage = '';
           return of(undefined);
@@ -87,6 +121,7 @@ export class MatchesService extends BaseApiService {
 
         console.error('❌ Error loading matches:', error);
         this.pageState.matches = [];
+        this.pageState.filteredMatches = [];
         this.pageState.showNoSimulationState = false;
         this.pageState.errorMessage = 'No se pudieron cargar los detalles de los partidos.';
         return of(undefined);
