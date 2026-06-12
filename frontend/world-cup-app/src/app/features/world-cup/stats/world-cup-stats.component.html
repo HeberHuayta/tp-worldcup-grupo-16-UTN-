@@ -1,6 +1,65 @@
 <section class="card">
+
   <div class="card-header">
-    <span class="card-title">Estadísticas y premios</span>
+    <span class="card-title">Estadísticas y Premios</span>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
+
+  <!-- Estado de carga -->
+  <div *ngIf="loading">
+    <p>Cargando estadísticas...</p>
+  </div>
+
+  <!-- Estado de error -->
+  <div *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Datos cargados -->
+  <div *ngIf="stats">
+
+    <h2>Resumen del Mundial</h2>
+
+    <p><strong>Partidos jugados:</strong> {{ stats.totalMatches }}</p>
+
+    <p><strong>Goles convertidos:</strong> {{ stats.totalGoals }}</p>
+
+    <p><strong>Promedio de goles:</strong> {{ stats.avgGoalsPerMatch }}</p>
+
+    <p><strong>Tarjetas amarillas:</strong> {{ stats.cards.totalYellowCards }}</p>
+
+    <p><strong>Tarjetas rojas:</strong> {{ stats.cards.totalRedCards }}</p>
+
+    <hr>
+
+    <h2>Podio</h2>
+
+    <p>
+      🥇 <strong>Campeón:</strong>
+      {{ stats.champion.teamName }}
+    </p>
+
+    <p>
+      🥈 <strong>Subcampeón:</strong>
+      {{ stats.runnerUp.teamName }}
+    </p>
+
+    <p>
+      🥉 <strong>Tercer puesto:</strong>
+      {{ stats.thirdPlace.teamName }}
+    </p>
+
+    <hr>
+
+    <h2>Máximos goleadores</h2>
+
+    <ul>
+      <li *ngFor="let scorer of stats.topScorers">
+        {{ scorer.playerName }}
+        ({{ scorer.teamName }})
+        - {{ scorer.value }} goles
+      </li>
+    </ul>
+
+  </div>
+
 </section>

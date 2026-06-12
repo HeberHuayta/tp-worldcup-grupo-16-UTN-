@@ -1,30 +1,49 @@
-<div class="history-container">
+<section class="history-page">
+  <header class="history-header">
+    <h1>🇪🇨 Ecuador en los Mundiales</h1>
+    <p class="history-subtitle">Historial de participaciones de Ecuador en la Copa del Mundo</p>
+  </header>
 
-  <!-- CARGANDO -->
-  <div *ngIf="loading">
-    <p>Cargando historial...</p>
+  <div *ngIf="loading" class="state-message loading">
+    <p>⏳ Cargando historial...</p>
   </div>
 
-  <!-- ERROR -->
-  <div *ngIf="error">
-    <p>Error al cargar el historial. Asegurate de haber simulado el mundial primero.</p>
+  <div *ngIf="error" class="state-message error">
+    <p>❌ Error al cargar el historial.</p>
   </div>
 
-  <!-- SIN DATOS -->
-  <div *ngIf="!loading && !error && worldCups.length === 0">
-    <p>No hay mundiales finalizados todavía. Jugá la final primero.</p>
+  <div *ngIf="!loading && !error && worldCups.length === 0" class="state-message empty">
+    <p>No hay mundiales finalizados todavía.</p>
   </div>
 
-  <!-- DATOS -->
-  <div *ngIf="!loading && !error && worldCups.length > 0">
-    <div *ngFor="let wc of worldCups" class="wc-card">
-      <h2>Mundial {{ wc.edition }}</h2>
-      <p><strong>Campeón:</strong> {{ wc.stats?.champion }}</p>
-      <p><strong>Subcampeón:</strong> {{ wc.stats?.runnerUp }}</p>
-      <p><strong>Tercer puesto:</strong> {{ wc.stats?.thirdPlace }}</p>
-      <p><strong>Total de partidos:</strong> {{ wc.stats?.totalMatches }}</p>
-      <p><strong>Total de goles:</strong> {{ wc.stats?.totalGoals }}</p>
-    </div>
+  <div *ngIf="!loading && !error && worldCups.length > 0" class="history-grid">
+    <article *ngFor="let wc of worldCups" class="wc-card">
+      <div class="wc-card-header">
+        <h2>{{ wc.name }}</h2>
+        <span class="wc-edition">Edición {{ wc.edition }}</span>
+      </div>
+      <div class="wc-card-body">
+        <div class="wc-stat">
+          <span class="stat-label">🏆 Campeón</span>
+          <span class="stat-value">{{ wc.stats?.champion || '-' }}</span>
+        </div>
+        <div class="wc-stat">
+          <span class="stat-label">🥈 Subcampeón</span>
+          <span class="stat-value">{{ wc.stats?.runnerUp || '-' }}</span>
+        </div>
+        <div class="wc-stat">
+          <span class="stat-label">🥉 Tercer puesto</span>
+          <span class="stat-value">{{ wc.stats?.thirdPlace || '-' }}</span>
+        </div>
+        <div class="wc-stat">
+          <span class="stat-label">⚽ Total de goles</span>
+          <span class="stat-value">{{ wc.stats?.totalGoals ?? '-' }}</span>
+        </div>
+        <div class="wc-stat">
+          <span class="stat-label">🎮 Total de partidos</span>
+          <span class="stat-value">{{ wc.stats?.totalMatches ?? '-' }}</span>
+        </div>
+      </div>
+    </article>
   </div>
-
-</div>
+</section>
