@@ -53,7 +53,7 @@ Entre sus responsabilidades se incluyen:
 | 2 | Heber A Huayta | Rivales Históricos | Mi Equipo |
 | 3 | TizianO Flores | Fase de Grupos | El Mundial |
 | 4 | Nayla Guarde | Camino del Equipo | El Mundial |
-| 5 | Tiziano Rios | Detalles de Partidos | El Mundial |
+| 5 | Tiziano Uriel Rios | Detalles de Partidos | El Mundial |
 | 6 | Bruno Gerardo García | Estadísticas y Premios | El Mundial |
 | 7 | Valentina Villalba | Historial de Mundiales | El Mundial |
 | 8 | Ramiro Gambirassi | Eventos en Vivo | La Final |
@@ -216,3 +216,5 @@ world-cup-core/              ← BFF NestJS (puerto 4101, base /worldCupCore)
 ---
 
 *Programación III — UTN — 2026*
+
+

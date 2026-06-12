@@ -1,1 +1,41 @@
+/* Utilidades de margen y texto */
+.mt-20 {
+  margin-top: 20px;
+}
+.mt-30 {
+  margin-top: 30px;
+}
+.m-0 {
+  margin: 0;
+}
+.font-lg {
+  font-size: 1.2em;
+}
 
+/* Colores de tarjetas */
+.text-yellow {
+  color: #ffd700;
+}
+.text-red {
+  color: #ff4d4d;
+}
+
+/* Contenedor de resumen disciplinario */
+.team-totals {
+  background: #1a1a2e;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 20px;
+}
+
+/* Mensaje de error */
+.alert-danger {
+  color: #ff4d4d;
+  background-color: rgba(255, 77, 77, 0.1); /* Un fondo rojizo muy sutil */
+  border: 1px solid #ff4d4d;
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+}

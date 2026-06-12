@@ -11,4 +11,7 @@ export interface MatchesViewModel {
   playedMatches: number;
   pendingMatches: number;
   matches: MatchCardApiItem[];
+  searchTerm: string;
+  statusFilter: 'ALL' | 'PLAYED' | 'PENDING';
+  filteredMatches: MatchCardApiItem[];
 }

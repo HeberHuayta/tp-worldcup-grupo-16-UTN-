@@ -69,10 +69,13 @@ export class SimulateService extends BaseApiService {
       .pipe(
         map((response) => response.data),
         map((simulation) => this.normalizeSimulation(simulation)),
-        tap((simulation) => (this.pageState.simulation = simulation)),
+        tap((simulation) => {
+          this.pageState.simulation = simulation;
+        }),
         tap(() => (this.pageState.showNoSimulationState = false)),
         tap(() => this.appContextService.notifyWorldCupDataChanged()),
         catchError((error: HttpErrorResponse) => {
+          console.error('❌ Error en simulación:', error);
           if (this.isSimulationUnavailableError(error)) {
             this.pageState.simulation = null;
             this.pageState.showNoSimulationState = true;
@@ -83,7 +86,9 @@ export class SimulateService extends BaseApiService {
           this.pageState.errorMessage = 'No se pudo ejecutar la simulación del Mundial.';
           return of(undefined);
         }),
-        finalize(() => (this.pageState.simulating = false)),
+        finalize(() => {
+          this.pageState.simulating = false;
+        }),
       )
       .subscribe();
   }
@@ -97,10 +102,14 @@ export class SimulateService extends BaseApiService {
     return this.get<SimulationApiResponse>('/world-cup/current', { lang }).pipe(
       map((response) => response.data),
       map((simulation) => this.normalizeSimulation(simulation)),
-      tap((simulation) => (this.pageState.simulation = simulation)),
+      tap((simulation) => {
+        this.pageState.simulation = simulation;
+      }),
       tap(() => (this.pageState.showNoSimulationState = false)),
       map(() => undefined),
       catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error cargando simulación actual:', error);
+        
         if (this.isSimulationUnavailableError(error)) {
           this.pageState.simulation = null;
           this.pageState.showNoSimulationState = true;
@@ -113,7 +122,9 @@ export class SimulateService extends BaseApiService {
         this.pageState.errorMessage = 'No se pudieron cargar los datos de simulación de la final.';
         return of(undefined);
       }),
-      finalize(() => (this.pageState.loading = false)),
+      finalize(() => {
+        this.pageState.loading = false;
+      }),
     );
   }
 

@@ -1,6 +1,18 @@
 <section class="card">
   <div class="card-header">
-    <span class="card-title">Cuerpo técnico</span>
+    <span class="card-title">Cuerpo Técnico y Estrategia</span>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
+  <div *ngIf="vm.loading">
+    <p>Cargando...</p>
+  </div>
+  <div *ngIf="vm.errorMessage">
+    <p>{{ vm.errorMessage }}</p>
+  </div>
+  <div *ngIf="!vm.loading && !vm.errorMessage">
+    <p><strong>DT:</strong> {{ vm.coach }}</p>
+    <p><strong>Capitán:</strong> {{ vm.captain }}</p>
+    <p><strong>Estrategia:</strong> {{ vm.strategy }}</p>
+    <p><strong>Formación:</strong> {{ vm.formation }}</p>
+    <p><strong>Rating:</strong> {{ vm.rating }}</p>
+  </div>
 </section>

@@ -1,8 +1,19 @@
-import { Controller } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Controller, Get } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { RivalsService } from '../services/rivals.service';
+import { TeamRivalApiItem } from '../services/model/rivals-service.interface';
+
 
 @ApiTags('my-team')
 @Controller('my-team')
 export class RivalsController {
-  // TODO: Se debe implementar el controlador y el servicio correspondiente.
+
+  constructor(private readonly rivalsService: RivalsService) {}
+
+  @Get("rivals")
+  @ApiOperation({summary: "Get historical rivals"})
+  public async getRivals(): Promise<TeamRivalApiItem[]> {
+
+    return this.rivalsService.getRivals()
+  }
 }

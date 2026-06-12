@@ -1,6 +1,147 @@
 <section class="card">
-  <div class="card-header">
-    <span class="card-title">Estadísticas y premios</span>
+
+  <!-- Estado sin datos -->
+  <div *ngIf="!loading && !error && !stats">
+    <p>No hay estadísticas disponibles.</p>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
+
+  <div class="card-header">
+    <span class="card-title">Estadísticas y Premios</span>
+  </div>
+
+  <!-- Estado de carga -->
+  <div *ngIf="loading">
+    <p>Cargando estadísticas...</p>
+  </div>
+
+  <!-- Estado de error -->
+  <div *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Datos cargados -->
+  <div *ngIf="stats">
+
+    <h2>Resumen del Mundial</h2>
+
+    <p><strong>Partidos jugados:</strong> {{ stats.totalMatches }}</p>
+
+    <p><strong>Goles convertidos:</strong> {{ stats.totalGoals }}</p>
+
+    <p><strong>Promedio de goles:</strong> {{ stats.avgGoalsPerMatch }}</p>
+
+    <p><strong>Tarjetas amarillas:</strong> {{ stats.cards.totalYellowCards }}</p>
+
+    <p><strong>Tarjetas rojas:</strong> {{ stats.cards.totalRedCards }}</p>
+
+    <hr>
+
+    <h2>Podio</h2>
+
+    <p>
+      🥇 <strong>Campeón:</strong>
+      {{ stats.champion.teamName }}
+    </p>
+
+    <p>
+      🥈 <strong>Subcampeón:</strong>
+      {{ stats.runnerUp.teamName }}
+    </p>
+
+    <p>
+      🥉 <strong>Tercer puesto:</strong>
+      {{ stats.thirdPlace.teamName }}
+    </p>
+
+    <hr>
+
+    <h2>Máximos goleadores</h2>
+
+    <ul>
+      <li *ngFor="let scorer of stats.topScorers">
+        {{ scorer.playerName }}
+        ({{ scorer.teamName }})
+        - {{ scorer.value }} goles
+      </li>
+    </ul>
+
+    <hr>
+    <h2>Máximos asistentes</h2>
+
+<ul>
+  <li *ngFor="let assist of stats.topAssists">
+
+    {{ assist.playerName }}
+
+    ({{ assist.teamName }})
+
+    - {{ assist.value }} asistencias
+
+  </li>
+</ul>
+<hr>
+<h2>Mejores arqueros</h2>
+
+<ul>
+  <li *ngFor="let goalkeeper of stats.bestGoalkeepers">
+
+    {{ goalkeeper.playerName }}
+
+    ({{ goalkeeper.teamName }})
+
+    - {{ goalkeeper.value }} vallas invictas
+
+  </li>
+</ul>
+<hr>
+
+<h2>Jugador destacado del torneo</h2>
+
+<p>
+  <strong>{{ stats.topPlayerOfMatch.playerName }}</strong>
+  ({{ stats.topPlayerOfMatch.teamName }})
+  - {{ stats.topPlayerOfMatch.value }} premios MVP
+</p>
+<hr>
+    <h2>Premios del Mundial</h2>
+
+    <div class="awards-grid">
+
+      <article
+        class="award-card"
+        *ngFor="let award of awards">
+
+        <h3>
+          {{
+            award.code === 'GOLDEN_BALL' ? 'Balón de Oro' :
+            award.code === 'GOLDEN_BOOT' ? 'Bota de Oro' :
+            award.code === 'SILVER_BOOT' ? 'Bota de Plata' :
+            award.code === 'BRONZE_BOOT' ? 'Bota de Bronce' :
+            award.code === 'GOLDEN_GLOVE' ? 'Guante de Oro' :
+            award.code === 'FAIR_PLAY' ? 'Juego Limpio' :
+            award.code
+          }}
+        </h3>
+
+        <p>
+          <strong>Ganador:</strong>
+          {{ award.winnerName }}
+        </p>
+
+        <p>
+          <strong>Selección:</strong>
+          {{ award.teamName }}
+        </p>
+
+        <p>
+          <strong>Motivo:</strong>
+          {{ award.reason }}
+        </p>
+
+      </article>
+
+    </div>
+
+  </div>
+
 </section>

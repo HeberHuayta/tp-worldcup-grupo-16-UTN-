@@ -72,8 +72,6 @@ export class PlayFinalService {
 
   async playFinalTurn(selectedOption: number): Promise<StartFinalResponse> {
     const lang = this.adminService.getCurrentLang();
-      console.log('Lang actual:', lang);  // ← Ver qué imprime
-
     return this.worldCupApi.playFinalTurn(selectedOption, lang);
   }
 

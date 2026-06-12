@@ -1,6 +1,201 @@
 <section class="card">
-  <div class="card-header">
-    <span class="card-title">Jugar la final</span>
+  <div class="final-chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+      <h2>🏆 Jugar la Final 🏆</h2>
+      <p>Ecuador vs {{ viewModel.data?.opponentName || '???' }}</p>
+    </div>
+
+
+    <!-- Error general -->
+    <div *ngIf="viewModel.errorMessage" class="error">
+      <p>{{ viewModel.errorMessage }}</p>
+    </div>
+
+    <!-- Sin final disponible -->
+    <div *ngIf="viewModel.showNoFinalState && !viewModel.data" class="no-final">
+      <div class="empty-icon">🏆</div>
+      <p><strong>No hay una final disponible actualmente.</strong></p>
+      <p>Para jugar la final, primero debes simular el mundial desde la sección</p>
+      <p><strong>"El Mundial → Simular Final"</strong></p>
+      <button class="option-btn" (click)="onStartFinal()" [disabled]="viewModel.starting">
+        {{ viewModel.starting ? 'Iniciando...' : '🎯 Iniciar Final' }}
+      </button>
+    </div>
+    <!-- Final activa -->
+    <div *ngIf="viewModel.data && !viewModel.showNoFinalState" class="chat-layout">
+      
+      <!-- Área del chat (izquierda) -->
+      <div class="chat-area">
+        <div class="messages-container" #messagesContainer>
+          <div *ngFor="let msg of viewModel.data.messageItems" 
+              class="message" 
+              [class.system]="msg.bubbleRole === 'system'"
+              [class.user]="msg.bubbleRole === 'user'">
+            <div class="message-icon">
+              {{ msg.icon || (msg.bubbleRole === 'user' ? '👤' : '⚽') }}
+            </div>
+            <div class="message-bubble">
+              <p class="message-text">{{ msg.text }}</p>
+              <span class="message-minute">{{ msg.minute }}'</span>
+            </div>
+          </div>
+          
+          <!-- Indicador de escritura -->
+          <div *ngIf="viewModel.sending" class="sending">
+            <span>🤔 El equipo está decidieno...</span>
+          </div>
+        </div>
+
+        <!-- Campo de texto y botón enviar -->
+        <div class="chat-input-area">
+          <input 
+            type="text" 
+            [(ngModel)]="userInput" 
+            placeholder="Escribe tu acción (ej: pasar, atacar, gambetear)..."
+            [disabled]="viewModel.sending || viewModel.data.isFinished"
+            (keyup.enter)="onSendText()">
+          <button 
+            (click)="onSendText()" 
+            [disabled]="!userInput.trim() || viewModel.sending || viewModel.data.isFinished">
+            Enviar 📨
+          </button>
+        </div>
+
+        <!-- Opciones rápidas -->
+        <div class="options-container" *ngIf="!viewModel.data.isFinished">
+          <div class="options-title">⚡ Acciones rápidas:</div>
+          <div class="options-buttons">
+            <button *ngFor="let opt of viewModel.data.options" 
+                    class="option-btn"
+                    [class.quit-btn]="opt.action === 'QUIT_MATCH'"
+                    (click)="opt.action === 'QUIT_MATCH' ? onAbandonMatch() : onPlayTurn(opt.index)"
+                    [disabled]="viewModel.sending">
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
+        <!-- Modal de confirmación para abandonar -->
+        <div *ngIf="showAbandonModal" class="modal-overlay">
+          <div class="modal-container">
+            <div class="modal-header">
+              <span class="modal-icon">⚠️</span>
+              <h3>¡Tu selección te necesita!</h3>
+            </div>
+            <div class="modal-body">
+              <p>Si abandonas la final, se te dará por <strong>perdido el partido</strong>.</p>
+              <p>¿Estás seguro de que quieres salir?</p>
+            </div>
+            <div class="modal-footer">
+              <button class="modal-btn cancel" (click)="cancelAbandon()">❌ Cancelar</button>
+              <button class="modal-btn confirm" (click)="confirmAbandon()">⚠️ Sí, abandonar</button>
+            </div>
+          </div>
+        </div>
+        <!-- Error de acción -->
+        <div *ngIf="viewModel.actionErrorMessage" class="error" style="margin: 8px;">
+          {{ viewModel.actionErrorMessage }}
+        </div>
+      </div>
+
+      <!-- Panel lateral (derecha) -->
+      <div class="sidebar-area">
+        <!-- Marcador -->
+        <div class="score-section">
+          <h3>📊 MARCADOR</h3>
+          <div class="score">{{ viewModel.data?.score }}</div>
+          <div class="match-info">
+            <div>⏱️ Minuto: {{ viewModel.data?.minute }}' | Turno: {{ viewModel.data?.turn }}</div>
+            <div>📍 Zona: {{ viewModel.data?.zoneLabel || viewModel.data?.zone }}</div>
+            <div>🏃 Posesión: {{ viewModel.data?.possession === 'USER' ? 'Tu equipo' : 'Rival' }}</div>
+            <div>⚡ Conductor: {{ viewModel.data?.ballCarrier || 'Nadie' }}</div>
+          </div>
+        </div>
+
+        <!-- Tácticas del equipo -->
+        <div class="section-title">🎮 TÁCTICA Y ESTRATEGIA</div>
+        <label>Estrategia:</label>
+        <select [(ngModel)]="viewModel.data.teamStrategy" 
+                (ngModelChange)="onSelectStrategy($event)"
+                [disabled]="viewModel.sending || (viewModel.data?.isFinished ?? false)">
+          <option *ngFor="let s of viewModel.data?.strategyCatalog" [value]="s.strategy">
+            {{ s.strategyLabel }}
+          </option>
+        </select>
+
+        <!-- Selector de formación -->
+        <label>Formación:</label>
+        <select [(ngModel)]="viewModel.data.teamFormation" 
+                (ngModelChange)="onSelectFormation($event)"
+                [disabled]="viewModel.sending || (viewModel.data?.isFinished ?? false)">
+          <option *ngFor="let f of viewModel.data.formationCatalog" [value]="f.formation">
+            {{ f.formation }}
+          </option>
+        </select>
+
+        <!-- Datos de técnicos -->
+        <div class="section-title">👨‍🏫 DATOS DE TÉCNICOS</div>
+        
+        <div class="coach-info">
+          <strong>🇪🇨 {{ viewModel.data.teamName }}</strong><br>
+          {{ viewModel.data.teamCoachName }}<br>
+          Perfil: {{ viewModel.data.teamCoachProfile }}<br>
+          <small>Estrategia: {{ viewModel.data.teamStrategy }} - Formación: {{ viewModel.data.teamFormation }}</small>
+        </div>
+
+        <div class="coach-info">
+          <strong>🌍 {{ viewModel.data.opponentName }}</strong><br>
+          {{ viewModel.data.opponentCoachName }}<br>
+          Perfil: {{ viewModel.data.opponentCoachProfile }}<br>
+          <small>Estrategia: {{ viewModel.data.opponentStrategy }} - Formación: {{ viewModel.data.opponentFormation }}</small>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="viewModel.data?.isFinished && !viewOnlyMode" class="final-overlay">
+      <div class="final-result-card">
+        <h3>🏁 ¡PARTIDO FINALIZADO! 🏁</h3>
+        <div *ngIf="viewModel.data?.result === 'WIN'" class="win">
+          🎉 ¡FELICIDADES! 🎉<br>
+          ¡Ganaste la final!
+        </div>
+        <div *ngIf="viewModel.data?.result === 'LOSE'" class="lose">
+          😔 LAMENTABLEMENTE<br>
+          Perdiste la final
+        </div>
+        <div *ngIf="viewModel.data?.result === 'DRAW'" class="draw">
+          🤝 EMPATE<br>
+          Tuvieron que definir por penales
+        </div>
+        <p>¡Buena campaña!</p>
+        
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 8px;">
+          
+          <button (click)="onViewMatchDetails()">📋 VER DETALLES DEL PARTIDO</button>
+          <button (click)="onStartFinal()">🔄 JUGAR OTRA FINAL</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="viewOnlyMode && viewModel.data?.isFinished" class="view-only-banner">
+      <div class="view-only-content">
+        <span>👁️ (Modo vista - Revisando detalles del partido)</span>
+        <button *ngIf="!viewModel.data?.isFinished" (click)="exitViewOnlyMode()" class="exit-view-btn">
+          Volver al partido
+        </button>
+        <button *ngIf="viewModel.data?.isFinished" (click)="onStartFinal()" class="exit-view-btn">
+          Jugar nueva final
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-area">
+      
+      <div *ngIf="viewModel.data?.isFinished && !viewOnlyMode" class="details-btn-container">
+        <button (click)="onViewMatchDetails()" class="details-btn">
+          📋 Ver resumen del partido
+        </button>
+      </div>
+    </div>
   </div>
-  <p>Este componente debe ser desarrollado por el alumno.</p>
 </section>

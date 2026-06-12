@@ -38,6 +38,8 @@ export interface MatchCardApiItem {
   playerOfMatchFlag: string | null;
   goalsSummary: string | null;
   cardsSummary: string | null;
+  substitutionsSummary: string | null;
+  injuriesSummary: string | null;
 }
 
 export interface MatchesApiResponse {
