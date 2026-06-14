@@ -1,6 +1,6 @@
-<div class="matches-container">
+<section class="matches-container">
   <!-- Header / Title -->
-  <div class="matches-header">
+  <header class="matches-header">
     <div class="header-info">
       <h1>Detalles de Partidos</h1>
       <p class="subtitle">Seguimiento y telemetría de todos los encuentros del Mundial 2026</p>
@@ -21,7 +21,7 @@
         <span class="stat-label">Pendientes</span>
       </div>
     </div>
-  </div>
+  </header>
 
   <!-- Loading State -->
   <div class="state-container loading-state" *ngIf="pageState.loading">
@@ -43,9 +43,9 @@
   </div>
 
   <!-- Main Content -->
-  <div class="main-content" *ngIf="!pageState.loading && !pageState.showNoSimulationState && !pageState.errorMessage">
+  <main class="main-content" *ngIf="!pageState.loading && !pageState.showNoSimulationState && !pageState.errorMessage">
     <!-- Stage Filters -->
-    <div class="stage-filters">
+    <nav class="stage-filters">
       <button 
         *ngFor="let stage of pageState.stages" 
         [class.active]="pageState.selectedStage === stage.stage"
@@ -55,7 +55,7 @@
         <span class="stage-name">{{ stage.label }}</span>
         <span class="stage-count">{{ stage.count }}</span>
       </button>
-    </div>
+    </nav>
 
     <!-- Filters Bar (Search & Status) -->
     <div class="filters-bar">
@@ -98,8 +98,8 @@
     </div>
 
     <!-- Match Grid / List -->
-    <div class="matches-list" *ngIf="pageState.filteredMatches.length > 0; else noMatches">
-      <div class="match-card" *ngFor="let match of pageState.filteredMatches" [class.pending-match]="match.isPending">
+    <ul class="matches-list" *ngIf="pageState.filteredMatches.length > 0; else noMatches">
+      <li class="match-card" *ngFor="let match of pageState.filteredMatches" [class.pending-match]="match.isPending">
         
         <!-- Card Header: Stage & Code -->
         <div class="match-card-header">
@@ -161,8 +161,8 @@
             <span class="detail-text">MVP: <strong>{{ match.playerOfMatchName }}</strong> ({{ match.playerOfMatchFlag }})</span>
           </div>
         </div>
-      </div>
-    </div>
+      </li>
+    </ul>
 
     <!-- No Matches fallback for filtered view -->
     <ng-template #noMatches>
@@ -170,5 +170,5 @@
         <p>No se encontraron partidos que coincidan con la búsqueda o filtros seleccionados.</p>
       </div>
     </ng-template>
-  </div>
-</div>
+  </main>
+</section>

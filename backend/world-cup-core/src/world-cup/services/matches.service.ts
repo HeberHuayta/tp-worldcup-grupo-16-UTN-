@@ -4,6 +4,14 @@ import { AbstractBaseService } from '../../basic/abstract-base.service';
 import { WorldCupApiService } from '../../basic/world-cup-api.service';
 import { WorldCupCoreErrorCode } from '../../basic/model/world-cup-core-error-code.enum';
 import { ApiErrorMappingRule, ApiErrorStatusMap, ErrorUtils } from '../../basic/error/error.utils';
+import { CurrentWorldCupApiResponse } from './model/simulation-service.interface';
+import {
+  WorldCupMatch,
+  MatchesMappedResponse,
+  MatchPlayerMinuteDetail,
+  MatchCardDetail,
+  MatchSubstitutionDetail,
+} from './model/matches-service.interface';
 
 const MATCHES_API_ERROR_STATUS_MAP: ApiErrorStatusMap = {
   [HttpStatus.NOT_FOUND]: {
@@ -33,15 +41,21 @@ export class MatchesService extends AbstractBaseService {
     super(adminService, worldCupApiService);
   }
 
-  public async getMatches(stage?: string, lang?: string) {
+  public async getMatches(
+    stage?: string,
+    lang?: string,
+  ): Promise<MatchesMappedResponse> {
     const resolvedLang = this.resolveLang(lang);
     const teamId = this.getCurrentTeamId();
 
     try {
       // Fetch current world cup status
-      const worldCup = await this.getEndpointData<any>('/world-cup/current', {
-        lang: resolvedLang,
-      });
+      const worldCup = await this.getEndpointData<CurrentWorldCupApiResponse>(
+        '/world-cup/current',
+        {
+          lang: resolvedLang,
+        },
+      );
 
       if (!worldCup || !worldCup.worldCupId) {
         throw new HttpException(
@@ -54,9 +68,12 @@ export class MatchesService extends AbstractBaseService {
       }
 
       // Fetch all matches for the current world cup
-      const allMatches = await this.getEndpointData<any[]>('/world-cup/current/matches', {
-        lang: resolvedLang,
-      });
+      const allMatches = await this.getEndpointData<WorldCupMatch[]>(
+        '/world-cup/current/matches',
+        {
+          lang: resolvedLang,
+        },
+      );
 
       if (!allMatches || !Array.isArray(allMatches)) {
         return {
@@ -119,22 +136,22 @@ export class MatchesService extends AbstractBaseService {
             ? `(${m.homePenaltyGoals} - ${m.awayPenaltyGoals})`
             : null;
 
-        const formatGoals = (teamName: string, goals: any[]) => {
+        const formatGoals = (teamName: string, goals: MatchPlayerMinuteDetail[]) => {
           if (!goals || goals.length === 0) return '';
-          return `${teamName}: ` + goals.map((g) => `${g.name || g.playerName || 'Player'} (${g.minute}')`).join(', ');
+          return `${teamName}: ` + goals.map((g) => `${g.playerName || 'Player'} (${g.minute}')`).join(', ');
         };
 
-        const formatCards = (teamName: string, cards: any[]) => {
+        const formatCards = (teamName: string, cards: MatchCardDetail[]) => {
           if (!cards || cards.length === 0) return '';
-          return `${teamName}: ` + cards.map((c) => `${c.name || c.playerName || 'Player'} (${c.cardType === 'RED' ? '🟥' : '🟨'} ${c.minute}')`).join(', ');
+          return `${teamName}: ` + cards.map((c) => `${c.playerName || 'Player'} (${c.cardType === 'RED' ? '🟥' : '🟨'} ${c.minute}')`).join(', ');
         };
 
-        const formatSubstitutions = (teamName: string, subs: any[]) => {
+        const formatSubstitutions = (teamName: string, subs: MatchSubstitutionDetail[]) => {
           if (!subs || subs.length === 0) return '';
           return `${teamName}: ` + subs.map((s) => `${s.playerInName} 🔄 ${s.playerOutName} (${s.minute}')`).join(', ');
         };
 
-        const formatInjuries = (teamName: string, injuries: any[]) => {
+        const formatInjuries = (teamName: string, injuries: MatchPlayerMinuteDetail[]) => {
           if (!injuries || injuries.length === 0) return '';
           return `${teamName}: ` + injuries.map((i) => `${i.playerName} 🚑 (${i.minute}')`).join(', ');
         };
