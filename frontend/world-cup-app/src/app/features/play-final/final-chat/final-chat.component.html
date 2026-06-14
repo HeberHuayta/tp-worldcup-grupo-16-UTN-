@@ -103,12 +103,12 @@
         <!-- Marcador -->
         <div class="score-section">
           <h3>📊 MARCADOR</h3>
-          <div class="score">{{ viewModel.data?.score }}</div>
+          <div class="score">{{ viewModel.data.score }}</div>
           <div class="match-info">
-            <div>⏱️ Minuto: {{ viewModel.data?.minute }}' | Turno: {{ viewModel.data?.turn }}</div>
-            <div>📍 Zona: {{ viewModel.data?.zoneLabel || viewModel.data?.zone }}</div>
-            <div>🏃 Posesión: {{ viewModel.data?.possession === 'USER' ? 'Tu equipo' : 'Rival' }}</div>
-            <div>⚡ Conductor: {{ viewModel.data?.ballCarrier || 'Nadie' }}</div>
+            <div>⏱️ Minuto: {{ viewModel.data.minute }}' | Turno: {{ viewModel.data.turn }}</div>
+            <div>📍 Zona: {{ viewModel.data.zoneLabel || viewModel.data.zone }}</div>
+            <div>🏃 Posesión: {{ viewModel.data.possession === 'USER' ? 'Tu equipo' : 'Rival' }}</div>
+            <div>⚡ Conductor: {{ viewModel.data.ballCarrier || 'Nadie' }}</div>
           </div>
         </div>
 
@@ -117,8 +117,8 @@
         <label>Estrategia:</label>
         <select [(ngModel)]="viewModel.data.teamStrategy" 
                 (ngModelChange)="onSelectStrategy($event)"
-                [disabled]="viewModel.sending || (viewModel.data?.isFinished ?? false)">
-          <option *ngFor="let s of viewModel.data?.strategyCatalog" [value]="s.strategy">
+                [disabled]="viewModel.sending || viewModel.data.isFinished">
+          <option *ngFor="let s of viewModel.data.strategyCatalog" [value]="s.strategy">
             {{ s.strategyLabel }}
           </option>
         </select>
@@ -127,7 +127,7 @@
         <label>Formación:</label>
         <select [(ngModel)]="viewModel.data.teamFormation" 
                 (ngModelChange)="onSelectFormation($event)"
-                [disabled]="viewModel.sending || (viewModel.data?.isFinished ?? false)">
+                [disabled]="viewModel.sending || viewModel.data.isFinished">
           <option *ngFor="let f of viewModel.data.formationCatalog" [value]="f.formation">
             {{ f.formation }}
           </option>
