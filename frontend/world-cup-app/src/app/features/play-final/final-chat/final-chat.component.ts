@@ -1,6 +1,6 @@
-// final-chat.component.ts
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 import { FinalChatService } from './service/final-chat.service';
 import { FinalChatViewModel } from './model/final-chat-view-model.interface';
 
@@ -32,7 +32,7 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
     this.viewOnlyMode = false;
   }
   onViewMatchDetails(): void {
-    this.viewOnlyMode = true;
+    this.router.navigate(['/world-cup/matches']);
   }
   showFinalOverlay: boolean = true;
 
@@ -67,7 +67,8 @@ export class FinalChatPageComponent implements OnInit, OnDestroy, AfterViewCheck
 
   constructor(
     public finalChatService: FinalChatService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router
   ) {}
   ngOnInit(): void {
     this.subscription = this.finalChatService.getViewModel().subscribe(vm => {
