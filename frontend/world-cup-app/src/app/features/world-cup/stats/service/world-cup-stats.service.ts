@@ -2,26 +2,50 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+// Interfaces tipadas para evitar el uso de any.
+import {
+  WorldCupStatsApiResponse,
+  StatsAwardItem,
+} from '../model/world-cup-stats-api.interface';
+
 @Injectable({
   providedIn: 'root',
 })
 export class WorldCupStatsService {
 
-  // URL del endpoint del WorldCupCore encargado
-  // de devolver las estadísticas del mundial.
+  // Endpoint de estadísticas generales.
   private apiUrl =
     'http://localhost:4101/worldCupCore/world-cup/stats';
 
+  // Endpoint de premios del mundial.
+  private awardsUrl =
+    'http://localhost:4101/worldCupCore/world-cup/awards';
+
   // Inyección del cliente HTTP de Angular.
-  // Se utiliza para realizar solicitudes GET, POST, PUT, DELETE, etc.
   constructor(private http: HttpClient) {}
 
-  // Obtiene las estadísticas del backend.
-  // Devuelve un Observable para que el componente
-  // pueda suscribirse y reaccionar cuando llegue la respuesta.
-  getStats(): Observable<any> {
+  /**
+   * Obtiene las estadísticas generales del mundial.
+   * Devuelve la respuesta tipada para evitar any.
+   */
+  getStats(): Observable<{
+    data: WorldCupStatsApiResponse;
+  }> {
 
-    // Realiza una petición HTTP GET al endpoint configurado.
-    return this.http.get<any>(this.apiUrl);
+    return this.http.get<{
+      data: WorldCupStatsApiResponse;
+    }>(this.apiUrl);
+  }
+
+  /**
+   * Obtiene los premios oficiales del mundial.
+   */
+  getAwards(): Observable<{
+    data: StatsAwardItem[];
+  }> {
+
+    return this.http.get<{
+      data: StatsAwardItem[];
+    }>(this.awardsUrl);
   }
 }

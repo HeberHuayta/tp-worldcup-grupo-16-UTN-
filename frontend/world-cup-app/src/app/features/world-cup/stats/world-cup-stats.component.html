@@ -1,5 +1,10 @@
 <section class="card">
 
+  <!-- Estado sin datos -->
+  <div *ngIf="!loading && !error && !stats">
+    <p>No hay estadísticas disponibles.</p>
+  </div>
+
   <div class="card-header">
     <span class="card-title">Estadísticas y Premios</span>
   </div>
@@ -59,6 +64,83 @@
         - {{ scorer.value }} goles
       </li>
     </ul>
+
+    <hr>
+    <h2>Máximos asistentes</h2>
+
+<ul>
+  <li *ngFor="let assist of stats.topAssists">
+
+    {{ assist.playerName }}
+
+    ({{ assist.teamName }})
+
+    - {{ assist.value }} asistencias
+
+  </li>
+</ul>
+<hr>
+<h2>Mejores arqueros</h2>
+
+<ul>
+  <li *ngFor="let goalkeeper of stats.bestGoalkeepers">
+
+    {{ goalkeeper.playerName }}
+
+    ({{ goalkeeper.teamName }})
+
+    - {{ goalkeeper.value }} vallas invictas
+
+  </li>
+</ul>
+<hr>
+
+<h2>Jugador destacado del torneo</h2>
+
+<p>
+  <strong>{{ stats.topPlayerOfMatch.playerName }}</strong>
+  ({{ stats.topPlayerOfMatch.teamName }})
+  - {{ stats.topPlayerOfMatch.value }} premios MVP
+</p>
+<hr>
+    <h2>Premios del Mundial</h2>
+
+    <div class="awards-grid">
+
+      <article
+        class="award-card"
+        *ngFor="let award of awards">
+
+        <h3>
+          {{
+            award.code === 'GOLDEN_BALL' ? 'Balón de Oro' :
+            award.code === 'GOLDEN_BOOT' ? 'Bota de Oro' :
+            award.code === 'SILVER_BOOT' ? 'Bota de Plata' :
+            award.code === 'BRONZE_BOOT' ? 'Bota de Bronce' :
+            award.code === 'GOLDEN_GLOVE' ? 'Guante de Oro' :
+            award.code === 'FAIR_PLAY' ? 'Juego Limpio' :
+            award.code
+          }}
+        </h3>
+
+        <p>
+          <strong>Ganador:</strong>
+          {{ award.winnerName }}
+        </p>
+
+        <p>
+          <strong>Selección:</strong>
+          {{ award.teamName }}
+        </p>
+
+        <p>
+          <strong>Motivo:</strong>
+          {{ award.reason }}
+        </p>
+
+      </article>
+
+    </div>
 
   </div>
 
