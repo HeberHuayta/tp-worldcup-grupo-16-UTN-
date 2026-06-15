@@ -1,6 +1,6 @@
 <section class="card">
   <div class="card-header">
-    <span class="card-title">Estado del equipo en la Final</span>
+    <span class="titulo-ecuador-gradient">Estado del equipo en la Final</span>
   </div>
 
   <div *ngIf="errorMessage" class="alert-danger">
@@ -9,7 +9,7 @@
 
   <div *ngIf="teamData && !errorMessage" class="team-container">
     
-    <h3>{{ teamData.team?.name || 'Equipo Finalista' }}</h3>
+    <h3 class="team-name">{{ teamData.team?.name || 'Equipo Finalista' }}</h3>
     
     <div class="team-info">
       <p><strong>Entrenador:</strong> {{ teamData.team?.coachName }} ({{ teamData.team?.coachProfile }})</p>
@@ -17,8 +17,10 @@
       <p><strong>Estrategia:</strong> {{ teamData.team?.strategy }}</p>
     </div>
 
-    <h4 class="mt-20">Análisis Táctico</h4>
-    <table class="stats-table">
+  <!--analisis tactico-->
+    
+    <h4 class="mt-20 text-gradient-3">Analisis Tactico</h4>
+    <table class="stats-table mb-4">
       <thead>
         <tr>
           <th>Atributo</th>
@@ -30,24 +32,50 @@
         <tr>
           <td>Ataque</td>
           <td>{{ teamData.team?.tacticalBreakdown?.baseTeamLine?.attack }}</td>
-          <td>{{ teamData.team?.tacticalBreakdown?.effectiveTeamLine?.attack }}</td>
+          <td class="text-blue"><strong>{{ teamData.team?.tacticalBreakdown?.effectiveTeamLine?.attack }}</strong></td>
         </tr>
         <tr>
           <td>Defensa</td>
           <td>{{ teamData.team?.tacticalBreakdown?.baseTeamLine?.defense }}</td>
-          <td>{{ teamData.team?.tacticalBreakdown?.effectiveTeamLine?.defense }}</td>
+          <td class="text-green"><strong>{{ teamData.team?.tacticalBreakdown?.effectiveTeamLine?.defense }}</strong></td>
         </tr>
       </tbody>
     </table>
 
-    <h4 class="mt-30">Resumen de amonestaciones</h4>
-    <div class="team-totals">
-      <p class="m-0">Total Amarillas: <strong class="text-yellow font-lg">{{ teamTotals.yellowCards }}</strong></p>
-      <p class="m-0">Total Rojas: <strong class="text-red font-lg">{{ teamTotals.redCards }}</strong></p>
-    </div>
+     <!--anotaciones-->
 
-    <h4>Detalle por Jugador</h4>
-    <table class="stats-table">
+    <h4 class="mt-30 text-gradient-3">Resumen de Anotaciones</h4>
+    <div class="team-totals mb-3">
+      <p class="m-0">Total Goles: <strong class="text-blue font-lg">{{ teamTotals.goals }}</strong> ⚽</p>
+      <p class="m-0">Total Asistencias: <strong class="text-green font-lg">{{ teamTotals.assists }}</strong> 👟</p>
+    </div>
+    <table class="stats-table mb-4">
+      <thead>
+        <tr>
+          <th>Jugador</th>
+          <th>Goles ⚽</th>
+          <th>Asist. 👟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let player of teamData?.playersList">
+          <tr *ngIf="player.goals > 0 || player.assists > 0">
+            <td>{{ player.playerName }}</td>
+            <td class="text-blue"><strong>{{ player.goals || 0 }}</strong></td>
+            <td class="text-green"><strong>{{ player.assists || 0 }}</strong></td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>  
+    
+    <!--amonestaciones-->
+
+    <h4 class="mt-30 text-gradient-3">Resumen de Amonestaciones</h4>
+    <div class="team-totals mb-3">
+      <p class="m-0">Total Amarillas: <strong class="text-yellow font-lg">{{ teamTotals.yellowCards }}</strong> 🟨</p>
+      <p class="m-0">Total Rojas: <strong class="text-red font-lg">{{ teamTotals.redCards }}</strong> 🟥</p>
+    </div>
+    <table class="stats-table mb-4">
       <thead>
         <tr>
           <th>Jugador</th>
@@ -56,11 +84,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let player of teamData?.playersList">
-          <td>{{ player.playerName }}</td>
-          <td class="text-yellow"><strong>{{ player.yellowCards }}</strong></td>
-          <td class="text-red"><strong>{{ player.redCards }}</strong></td>
-        </tr>
+        <ng-container *ngFor="let player of teamData?.playersList">
+          <tr *ngIf="player.yellowCards > 0 || player.redCards > 0">
+            <td>{{ player.playerName }}</td>
+            <td class="text-yellow"><strong>{{ player.yellowCards || 0 }}</strong></td>
+            <td class="text-red"><strong>{{ player.redCards || 0 }}</strong></td>
+          </tr>
+        </ng-container>
       </tbody>
     </table>
   </div>

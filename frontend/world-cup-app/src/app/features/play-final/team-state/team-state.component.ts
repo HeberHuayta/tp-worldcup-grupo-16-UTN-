@@ -9,15 +9,15 @@ import { TeamStateService } from './service/team-state.service';
 export class TeamStatePageComponent implements OnInit {
   public teamData: any = null;
   public errorMessage: string | null = null;
-  public teamTotals = { yellowCards: 0, redCards: 0 };
+  
+  // Totales sin lesiones
+  public teamTotals = { yellowCards: 0, redCards: 0, goals: 0, assists: 0 };
 
   constructor(private teamStateService: TeamStateService) {}
 
   ngOnInit(): void {
     this.teamStateService.getTeamState().subscribe({
       next: (data) => {
-        console.log('JSON del backend:', data);
-
         if (data?.playerStats?.success === false) {
           this.errorMessage = 'No se encontraron datos: ' + (data.playerStats.responseMessage?.message || 'Error desconocido');
           return;
@@ -30,12 +30,15 @@ export class TeamStatePageComponent implements OnInit {
           playersArray = data.playerStats;
         }
 
+        // Sumamos los totales excluyendo lesiones
         this.teamTotals = playersArray.reduce((acc: any, player: any) => {
           return {
             yellowCards: acc.yellowCards + (player?.yellowCards || 0),
-            redCards: acc.redCards + (player?.redCards || 0)
+            redCards: acc.redCards + (player?.redCards || 0),
+            goals: acc.goals + (player?.goals || 0),
+            assists: acc.assists + (player?.assists || 0)
           };
-        }, { yellowCards: 0, redCards: 0 });
+        }, { yellowCards: 0, redCards: 0, goals: 0, assists: 0 });
 
         this.teamData = { 
           ...(data.matchDetails || {}), 
