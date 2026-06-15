@@ -1,21 +1,3 @@
-export interface StatsPodiumItem {
-  place: 'CHAMPION' | 'RUNNER_UP' | 'THIRD_PLACE' | 'FOURTH_PLACE';
-  placeLabel: string;
-  medal: string;
-  teamId: string;
-  teamName: string;
-  flag: string;
-}
-
-export interface StatsLeaderboardItem {
-  rank: number;
-  playerName: string;
-  teamId: string;
-  teamName: string;
-  teamFlag: string;
-  value: number;
-}
-
 export interface StatsAwardItem {
   code: string;
   title: string;
@@ -27,17 +9,35 @@ export interface StatsAwardItem {
   reason: string;
 }
 
-export interface WorldCupStatsApiResponse {
+export interface StatsPodiumTeam {
   teamId: string;
-  lang: 'es' | 'en';
-  worldCupId: string | null;
+  teamName: string;
+}
+
+export interface StatsPlayerStat {
+  playerName: string;
+  teamId: string;
+  teamName: string;
+  value: number;
+}
+
+export interface StatsCardStats {
+  totalYellowCards: number;
+  totalRedCards: number;
+}
+
+export interface WorldCupStatsApiResponse {
   totalMatches: number;
   totalGoals: number;
   avgGoalsPerMatch: number;
-  totalYellowCards: number;
-  totalRedCards: number;
-  podium: StatsPodiumItem[];
-  topScorers: StatsLeaderboardItem[];
-  topAssists: StatsLeaderboardItem[];
-  awards: StatsAwardItem[];
+  champion: StatsPodiumTeam | null;
+  runnerUp: StatsPodiumTeam | null;
+  thirdPlace: StatsPodiumTeam | null;
+  fourthPlace: StatsPodiumTeam | null;
+  topScorers: StatsPlayerStat[];
+  topAssists: StatsPlayerStat[];
+  bestGoalkeepers: StatsPlayerStat[];
+  cleanSheetLeaders: StatsPlayerStat[];
+  topPlayerOfMatch: StatsPlayerStat | null;
+  cards: StatsCardStats;
 }

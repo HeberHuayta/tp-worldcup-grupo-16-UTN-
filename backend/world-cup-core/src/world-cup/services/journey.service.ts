@@ -1,32 +1,48 @@
 import { Injectable } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { lastValueFrom} from 'rxjs';
+import { AdminService } from '../../admin/admin.service';
+import { AbstractBaseService } from '../../basic/abstract-base.service';
+import { WorldCupApiService } from '../../basic/world-cup-api.service';
+import { JourneyApiResponse, JourneyMatchApi } from './model/journey-api.interface';
+import { JourneyViewModel } from './model/journey-view-model.interface';
+
 
 @Injectable()
-export class JourneyService {
-  constructor(private readonly httpService: HttpService) {}
-
-  async getJourney(lang?: string) {
-    const teamId = process.env.TEAM_ID!;
-    const appLang = lang || process.env.APP_LANG || 'es';
-
-    try {
-      const response = await lastValueFrom(
-        this.httpService.get(
-          `https://localhost:5101/world-cup/current/teams/${teamId}/journey?lang=${appLang}`,
-        ),
-      );
-      return response.data;
-    } catch (error) {
-      return {
-        success: false,
-        responseMessage: {
-          messageCode: 'WC_JOURNEY_UNAVAILABLE',
-          mesaage: 'Journey no disponible, simular primero el mundial',
-        },
-        data: null,
-      };
-    }
-    }
+export class JourneyService extends AbstractBaseService {
+  constructor(
+    protected readonly adminService: AdminService,
+    protected readonly worldCupApiService: WorldCupApiService,
+  ) {
+    super(adminService, worldCupApiService);
   }
+
+  async getJourney(lang?: string): Promise<JourneyViewModel> {
+    const teamId = this.getCurrentTeamId();
+    const selectedLang = this.resolveLang(lang);
+
+    const data = await this.getEndpointData<JourneyApiResponse>(
+      `/world-cup/current/teams/${teamId}/journey`,
+      { lang: selectedLang },
+    );
+
+    return {
+      stage: data.stage,
+      summary: data.summary,
+      totalMatches: data.matches.length,
+      champion:
+        data.stage.toUpperCase() === 'CAMPEÓN' ||
+        data.stage.toUpperCase() === 'CAMPEON',
+      matches: data.matches.map((match: JourneyMatchApi) => ({
+        stage: match.stage,
+        rival: match.rival.name,
+        flag: match.rival.flag,
+        score: match.played
+          ? `${match.goalsFor}-${match.goalsAgainst}`
+          : 'Pendiente',
+        resolution: match.played ? match.resolution : 'Pendiente',
+        result: match.played ? match.result : 'Pendiente',
+      })),
+    };
+  }
+}
+
   // TODO: Se debe implementar el controlador y el servicio correspondiente.

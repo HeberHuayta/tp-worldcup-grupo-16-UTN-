@@ -117,8 +117,8 @@
         <label>Estrategia:</label>
         <select [(ngModel)]="viewModel.data.teamStrategy" 
                 (ngModelChange)="onSelectStrategy($event)"
-                [disabled]="viewModel.sending || (viewModel.data.isFinished)">
-          <option *ngFor="let s of viewModel.data?.strategyCatalog" [value]="s.strategy">
+                [disabled]="viewModel.sending || viewModel.data.isFinished">
+          <option *ngFor="let s of viewModel.data.strategyCatalog" [value]="s.strategy">
             {{ s.strategyLabel }}
           </option>
         </select>
@@ -127,7 +127,7 @@
         <label>Formación:</label>
         <select [(ngModel)]="viewModel.data.teamFormation" 
                 (ngModelChange)="onSelectFormation($event)"
-                [disabled]="viewModel.sending || (viewModel.data.isFinished)">
+                [disabled]="viewModel.sending || viewModel.data.isFinished">
           <option *ngFor="let f of viewModel.data.formationCatalog" [value]="f.formation">
             {{ f.formation }}
           </option>

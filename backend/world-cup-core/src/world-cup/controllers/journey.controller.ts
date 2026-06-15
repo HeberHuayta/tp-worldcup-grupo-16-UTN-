@@ -6,12 +6,18 @@ import { JourneyService } from '../services/journey.service';
 @Controller('world-cup')
 export class JourneyController {
   constructor(private readonly journeyService: JourneyService) {}
-  
-  @Get('Journey')
-  @ApiQuery({ name: 'lang', required: false, enum: ['en', 'es'], description: 'Optional summary language. Defaults to es.' })
-  async getJourney(@Query('lang') lang?: string){
+
+  @Get('journey')
+  @ApiQuery({
+    name: 'lang',
+    required: false,
+    enum: ['en', 'es'],
+    description: 'Idioma opcional del resumen (por defecto es).',
+  })
+  async getJourney(@Query('lang') lang?: string) {
     return this.journeyService.getJourney(lang);
   }
 }
+
   // TODO: Se debe implementar el controlador y el servicio correspondiente.
 
