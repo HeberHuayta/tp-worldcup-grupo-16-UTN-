@@ -10,7 +10,11 @@ import type {
   TeamCatalogApiItem,
   TeamStatsApiResponse,
 } from '../world-cup/services/model/simulation-service.interface';
-import { TeamRivalApiItem } from 'src/teams/services/model/rivals-service.interface';
+import type {
+  RivalCoachApiItem,
+  RivalTeamApiItem,
+  TeamRivalApiItem,
+} from 'src/teams/services/model/rivals-service.interface';
 
 @Injectable()
 export class WorldCupFeatureApiService extends AbstractBaseService {
@@ -81,4 +85,27 @@ export class WorldCupFeatureApiService extends AbstractBaseService {
       }
     )
   }
+
+  public async getTeamById(teamId: string): Promise<RivalTeamApiItem | null> {
+
+    const teams = await this.getEndpointData<RivalTeamApiItem[]>("/teams",{
+      
+      teamId: teamId.trim().toLowerCase()
+      }
+    )
+
+    return Array.isArray(teams) ? teams[0] ?? null : null;
+  }
+
+  public async getTeamCoach(teamId: string): Promise<RivalCoachApiItem | null> {
+
+    const coaches = await this.getEndpointData<RivalCoachApiItem[]>('/teams/coaches', {
+
+      teamId: teamId.trim().toLowerCase(),
+    }
+    )
+
+    return Array.isArray(coaches) ? coaches[0] ?? null : null;
+  }
+  
 }

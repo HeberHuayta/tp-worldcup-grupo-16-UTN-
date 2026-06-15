@@ -9,9 +9,7 @@ export class RivalsService extends BaseApiService {
     getRivals(): Observable<RivalItem[]> {
 
     return this.get<RivalItem[]>('/my-team/rivals').pipe(
-      map((response) => { console.log(response)
-        
-      return response.data})
+      map((response) => response.data)
 
     )
   }

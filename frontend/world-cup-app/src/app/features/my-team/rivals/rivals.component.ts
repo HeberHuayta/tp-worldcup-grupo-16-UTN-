@@ -17,8 +17,7 @@ export class RivalsPageComponent implements OnInit {
   ngOnInit(): void {
     
     this.rivalsService.getRivals().subscribe((rivals) => {
-      console.log('Rivales recibidos:', rivals)
-
+     
       this.rivals = rivals
     })
   }
