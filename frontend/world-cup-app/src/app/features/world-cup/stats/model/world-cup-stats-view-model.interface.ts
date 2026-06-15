@@ -1,7 +1,7 @@
 import {
   StatsAwardItem,
-  StatsLeaderboardItem,
-  StatsPodiumItem,
+  StatsPlayerStat,
+  StatsPodiumTeam,
 } from './world-cup-stats-api.interface';
 
 export interface WorldCupStatsViewModel {
@@ -14,8 +14,9 @@ export interface WorldCupStatsViewModel {
   avgGoalsPerMatch: number;
   totalYellowCards: number;
   totalRedCards: number;
-  podium: StatsPodiumItem[];
-  topScorers: StatsLeaderboardItem[];
-  topAssists: StatsLeaderboardItem[];
+  podium: StatsPodiumTeam[];
+  topScorers: StatsPlayerStat[];
+topAssists: StatsPlayerStat[];
+  bestGoalkeepers: StatsPlayerStat[];
   awards: StatsAwardItem[];
 }
