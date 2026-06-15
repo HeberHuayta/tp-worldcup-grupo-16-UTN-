@@ -10,20 +10,19 @@ import { FinalChatApiResponse } from './model/finalChatApiResponse.interface';
 
 @Injectable()
 export class PlayFinalService {
-  // TODO: Se debe implementar el controlador y el servicio correspondiente. On it
   constructor(
     private readonly adminService: AdminService,
     private readonly worldCupApi: WorldCupFeatureApiService,
   ) {}
 
-  async getCurrentFinal(): Promise<FinalChatApiResponse  | null>{
+  async getCurrentFinal(): Promise<FinalChatApiResponse | null> {
     const currentWorldCup = await this.worldCupApi.getCurrentWorldCup();
 
     if (!currentWorldCup.hasActiveFinal) {
       return null;
     }
-    //Typeficación muy estricta, garantizamos que el front reciba su formato esperado sin alterar la estructura.
-    return this.startFinal() as unknown as FinalChatApiResponse;
+    
+    return this.startFinal();
   }
 
   async getFinalStatus(): Promise<{
@@ -31,28 +30,25 @@ export class PlayFinalService {
     hasActiveFinal: boolean;
     matchId: string | null;
   }> {
-    try{
-      // Primero extraemos el estado actual del mundial desde la API
-    const currentWorldCup = await this.worldCupApi.getCurrentWorldCup();
-    // Sacamos solo lo que necesitamos enviar al front (de momento)
-    return {
-      canStartFinal: currentWorldCup.canStartFinal ?? false,
-      hasActiveFinal: currentWorldCup.hasActiveFinal ?? false,
-      matchId: currentWorldCup.finalMatchId ?? null, 
-    };
+    try {
+      const currentWorldCup = await this.worldCupApi.getCurrentWorldCup();
+      return {
+        canStartFinal: currentWorldCup.canStartFinal ?? false,
+        hasActiveFinal: currentWorldCup.hasActiveFinal ?? false,
+        matchId: currentWorldCup.finalMatchId ?? null,
+      };
     } catch (error) {
-      // Saffty return
       return {
         canStartFinal: false,
         hasActiveFinal: false,
-        matchId: null, 
+        matchId: null,
       };
     }
   }
-  
-  async getStrategies(): Promise <Strategy[]>{
-      const lang = this.adminService.getCurrentLang();
-      return this.worldCupApi.getStrategies(lang);
+
+  async getStrategies(): Promise<Strategy[]> {
+    const lang = this.adminService.getCurrentLang();
+    return this.worldCupApi.getStrategies(lang);
   }
 
   async getFormations(): Promise<Formation[]> {
@@ -60,19 +56,31 @@ export class PlayFinalService {
     return this.worldCupApi.getFormations(lang);
   }
 
-  async startFinal(): Promise< StartFinalResponse >{
+  async startFinal(): Promise<FinalChatApiResponse> {
     const teamId = this.adminService.getCurrentTeamId();
     const lang = this.adminService.getCurrentLang();
 
-    // Llamada a WorldCupAPI con los datos desde el .env & la acción del front
-    const response = await this.worldCupApi.startFinal(teamId, lang);
+    const rawResponse = await this.worldCupApi.startFinal(teamId, lang);
+    
+    const [strategies, formations] = await Promise.all([
+      this.worldCupApi.getStrategies(lang),
+      this.worldCupApi.getFormations(lang),
+    ]);
+    
+    return this.transformToFinalChatResponse(rawResponse, strategies, formations, lang);
+  }
 
-    return response;
-  } 
-
-  async playFinalTurn(selectedOption: number): Promise<StartFinalResponse> {
+  async playFinalTurn(selectedOption: number): Promise<FinalChatApiResponse> {
     const lang = this.adminService.getCurrentLang();
-    return this.worldCupApi.playFinalTurn(selectedOption, lang);
+    
+    const rawResponse = await this.worldCupApi.playFinalTurn(selectedOption, lang);
+    
+    const [strategies, formations] = await Promise.all([
+      this.worldCupApi.getStrategies(lang),
+      this.worldCupApi.getFormations(lang),
+    ]);
+    
+    return this.transformToFinalChatResponse(rawResponse, strategies, formations, lang);
   }
 
   async selectStrategy(strategy: string): Promise<SelectStrategyResponse> {
@@ -83,5 +91,103 @@ export class PlayFinalService {
   async selectFormation(formation: string): Promise<SelectFormationResponse> {
     const lang = this.adminService.getCurrentLang();
     return this.worldCupApi.selectFormation(formation, lang);
+  }
+
+
+// Métodos de transformación Privados:
+private transformToFinalChatResponse(
+  rawResponse: StartFinalResponse,
+  strategies: Strategy[],
+  formations: Formation[],
+  lang: string,
+): FinalChatApiResponse {
+    const teamId = this.adminService.getCurrentTeamId();
+
+    return {
+      teamId: rawResponse.teamId,
+      opponentId: rawResponse.opponentId,
+      lang: lang as 'es' | 'en',
+      matchId: rawResponse.matchId,
+      isFinished: rawResponse.isFinished,
+      result: rawResponse.result || null,
+      minute: rawResponse.minute,
+      turn: rawResponse.turn,
+      score: rawResponse.score,
+      zone: rawResponse.zone,
+      zoneLabel: this.getZoneLabel(rawResponse.zone),
+      possession: rawResponse.possession,
+      ballCarrier: rawResponse.ballCarrier || '',
+      eventType: rawResponse.eventType,
+      eventTypeLabel: rawResponse.eventType,
+      teamName: rawResponse.teamName,
+      teamFlag: this.getFlagEmoji(rawResponse.teamId),
+      opponentName: rawResponse.opponentName,
+      opponentFlag: this.getFlagEmoji(rawResponse.opponentId),
+      teamCoachName: rawResponse.teamCoachName,
+      teamCoachProfile: rawResponse.teamCoachProfile,
+      teamStrategy: rawResponse.teamStrategy,
+      teamStrategyLabel: rawResponse.teamStrategy,
+      teamFormation: rawResponse.teamFormation,
+      opponentCoachName: rawResponse.opponentCoachName,
+      opponentCoachProfile: rawResponse.opponentCoachProfile,
+      opponentStrategy: rawResponse.opponentStrategy,
+      opponentStrategyLabel: rawResponse.opponentStrategy,
+      opponentFormation: rawResponse.opponentFormation,
+      options: rawResponse.options,
+      canPlay: !rawResponse.isFinished,
+      messageItems: rawResponse.messageItems.map(msg => ({
+        type: msg.type,
+        text: msg.text,
+        minute: msg.minute,
+        turn: msg.turn,
+        teamId: msg.teamId,
+        teamName: msg.teamName,
+        playerName: msg.playerName,
+        bubbleRole: msg.teamId === teamId ? 'user' : 'system',
+        icon: this.getIconForMessageType(msg.type),
+      })),
+      strategyCatalog: strategies.map(s => ({
+        strategy: s.code || s.strategy || '', 
+        strategyLabel: s.label || s.code || '',
+        description: s.description,
+      })),
+      formationCatalog: formations.map(f => ({
+        formation: f.code || f.formation || '',
+        description: f.description,
+      })),
+      onFieldSummary: [],
+    };
+  }
+
+  private getZoneLabel(zone: string): string {
+    const labels: Record<string, string> = {
+      'MIDFIELD': 'Mediocampo',
+      'ATTACK': 'Ataque',
+      'DEFENSE': 'Defensa',
+      'AREA': 'Área',
+    };
+    return labels[zone] || zone;
+  }
+
+  private getFlagEmoji(teamId: string): string {
+    const flags: Record<string, string> = {
+      ecu: '🇪🇨', arg: '🇦🇷', bra: '🇧🇷', can: '🇨🇦', fra: '🇫🇷',
+      col: '🇨🇴', tun: '🇹🇳', eng: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+    };
+    return flags[teamId] || '🏳️';
+  }
+
+  private getIconForMessageType(type: string): string {
+    const icons: Record<string, string> = {
+      'PLAYER_ACTION': '🎮',
+      'CONTEXT': '📢',
+      'RESULT': '⚽',
+      'RESTART': '🔄',
+      'OPPONENT_REACTION': '🤔',
+      'INJURY': '🩺',
+      'SUBSTITUTION': '🔄',
+      'INFO': 'ℹ️',
+    };
+    return icons[type] || '⚽';
   }
 }

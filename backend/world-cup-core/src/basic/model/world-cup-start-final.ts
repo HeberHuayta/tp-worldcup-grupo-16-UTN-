@@ -1,10 +1,26 @@
+import { WorldCupMessageItem } from "./world-cup-message-item.interface";
+import { WorldCupOptionItem } from "./world-cup-option-item.interface";
+
+export interface MatchCurrentContext {
+  matchId: string;
+  turn: number;
+  minute: number;
+  eventType: string;
+  zone: string;
+  possession: string;
+  userTeamId: string;
+  userTeamName: string;
+  opponentTeamId: string;
+  opponentTeamName: string;
+}
+
 export interface StartFinalResponse {
   matchId: string;
   teamId: string;
   opponentId: string;
   teamName: string;
   opponentName: string;
-  messageItems: unknown[];
+  messageItems: WorldCupMessageItem[];
   score: string;
   minute: number;
   turn: number;
@@ -20,8 +36,8 @@ export interface StartFinalResponse {
   opponentCoachName: string;
   opponentCoachProfile: string;
   eventType: string;
-  options: { index: number; label: string; action: string }[];
+  options: WorldCupOptionItem[];
   isFinished: boolean;
   result?: string;
-  currentContext?: unknown;
+  currentContext?: MatchCurrentContext;
 }
