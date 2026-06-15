@@ -28,9 +28,10 @@ export class JourneyService extends AbstractBaseService {
         stage: data.stage,
         summary: data.summary,
         totalMatches: data.matches.length,
-        champion:
+        champion: !!data.stage && (
           data.stage.toUpperCase() === 'CAMPEÓN' ||
-          data.stage.toUpperCase() === 'CAMPEON',
+          data.stage.toUpperCase() === 'CAMPEON'
+        ),
         matches: data.matches.map((match: JourneyMatchApi) => ({
           stage: match.stage,
           rival: match.rival.name,
