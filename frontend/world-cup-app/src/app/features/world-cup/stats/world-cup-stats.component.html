@@ -24,40 +24,62 @@
 
     <h2>Resumen del Mundial</h2>
 
-    <p><strong>Partidos jugados:</strong> {{ stats.totalMatches }}</p>
+    <div class="stats-summary-grid">
 
-    <p><strong>Goles convertidos:</strong> {{ stats.totalGoals }}</p>
-
-    <p><strong>Promedio de goles:</strong> {{ stats.avgGoalsPerMatch }}</p>
-
-    <p><strong>Tarjetas amarillas:</strong> {{ stats.cards.totalYellowCards }}</p>
-
-    <p><strong>Tarjetas rojas:</strong> {{ stats.cards.totalRedCards }}</p>
+      <article class="stat-card">
+        <h3>Partidos</h3>
+        <p class="text-blue">{{ stats.totalMatches }}</p>
+      </article>
+      
+      <article class="stat-card">
+        <h3>Goles</h3>
+        <p class="text-blue">{{ stats.totalGoals }}</p>
+      </article>
+      
+      <article class="stat-card">
+        <h3>Promedio</h3>
+        <p class="text-blue">{{ stats.avgGoalsPerMatch }}</p>
+      </article>
+      
+      <article class="stat-card">
+        <h3>Amarillas</h3>
+        <p class="text-yellow">{{ stats.cards.totalYellowCards }}</p>
+      </article>
+      
+      <article class="stat-card">
+        <h3>Rojas</h3>
+        <p class="text-red">{{ stats.cards.totalRedCards }}</p>
+      </article>
+    
+    </div>
 
     <hr>
 
     <h2>Podio</h2>
 
-    <p>
-      🥇 <strong>Campeón:</strong>
-      {{ stats.champion?.teamName }}
-    </p>
+    <ul class="podium-list">
 
-    <p>
-      🥈 <strong>Subcampeón:</strong>
-      {{ stats.runnerUp?.teamName }}
-    </p>
-
-    <p>
-      🥉 <strong>Tercer puesto:</strong>
-      {{ stats.thirdPlace?.teamName }}
-    </p>
-
+      <li>
+        🥇 <strong>Campeón:</strong>
+        {{ stats.champion?.teamName }}
+      </li>
+      
+      <li>
+        🥈 <strong>Subcampeón:</strong>
+        {{ stats.runnerUp?.teamName }}
+      </li>
+      
+      <li>
+        🥉 <strong>Tercer puesto:</strong>
+        {{ stats.thirdPlace?.teamName }}
+      </li>
+    
+    </ul>
     <hr>
 
     <h2>Máximos goleadores</h2>
-
-    <ul>
+    
+    <ul class="stats-ranking">
       <li *ngFor="let scorer of stats.topScorers">
         {{ scorer.playerName }}
         ({{ scorer.teamName }})
@@ -68,7 +90,7 @@
     <hr>
     <h2>Máximos asistentes</h2>
 
-<ul>
+    <ul class="stats-ranking">
   <li *ngFor="let assist of stats.topAssists">
 
     {{ assist.playerName }}
@@ -82,7 +104,7 @@
 <hr>
 <h2>Mejores arqueros</h2>
 
-<ul>
+<ul class="stats-ranking">
   <li *ngFor="let goalkeeper of stats.bestGoalkeepers">
 
     {{ goalkeeper.playerName }}
@@ -97,12 +119,13 @@
 
 <h2>Jugador destacado del torneo</h2>
 
-<p>
+<div class="mvp-card">
   <strong>{{ stats.topPlayerOfMatch?.playerName }}</strong>
   ({{ stats.topPlayerOfMatch?.teamName }})
   - {{ stats.topPlayerOfMatch?.value }} premios MVP
-</p>
-<hr>
+</div>
+
+  <hr>
     <h2>Premios del Mundial</h2>
 
     <div class="awards-grid">
