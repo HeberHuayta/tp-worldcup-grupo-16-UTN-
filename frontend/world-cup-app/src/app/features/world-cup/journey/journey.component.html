@@ -2,7 +2,8 @@
   <div class="card-header">
     <span class="card-title">Camino del equipo</span>
   </div>
-
+ <p *ngIf="isLoading">Cargando camino del equipo...</p>
+ <p *ngIf="noData">Primero debe simularse el mundial.</p>
   <p *ngIf="isError">Error al cargar el camino del equipo.</p>
-  <pre  *ngIf="journeyData">{{ journeyData | json }}</pre>
+  <pre *ngIf="journeyData">{{ journeyData | json }}</pre>
 </section>
