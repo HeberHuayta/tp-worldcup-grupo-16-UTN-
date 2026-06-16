@@ -1,13 +1,50 @@
 <section class="card">
   
   <div class="card-header">
+
     <span class="card-title">Rivales históricos</span>
+
+    <span *ngIf="!loading && !errorMessage && rivals.length > 0">
+      {{ totalRivals }} rivales
+    </span>
+
   </div>
 
-  <ul>
-    <li *ngFor="let rival of rivals">
-      {{rival.name}}
+  <p *ngIf="loading">Cargando rivales...</p>
+
+  <p *ngIf="!loading && errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <p *ngIf="!loading && !errorMessage && rivals.length === 0">
+    No hay rivales históricos registrados
+  </p>
+
+
+  <ul *ngIf="!loading && !errorMessage && rivals.length > 0" class="rivals-list">
+
+    <li *ngFor="let rival of rivals" class="rival-item">
+
+      <article class="rival-card">
+      
+        <h3>{{ rival.flag }} {{ rival.name }}</h3>
+      
+        <div class="rival-info">
+          <p><strong>Confederación:</strong> {{ rival.confederation }} · <strong>Rating:</strong> {{ rival.overallRating }}
+          </p>
+          <p><strong>Entrenador:</strong> {{ rival.coachName }}</p>
+          <p><strong>Capitán:</strong> {{ rival.captainName }}</p>
+          <p><strong>Estrategia:</strong> {{ rival.strategyLabel }}</p>
+          <p><strong>Formación:</strong> {{ rival.formation }}</p>
+        </div>
+
+        <div class="ecuador-flag" aria-hidden="true"></div>
+      
+      </article>
+
     </li>
+
   </ul>
 
 </section>
+

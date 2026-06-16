@@ -1,16 +1,28 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { BaseApiService } from 'src/app/core/services/base-api.service';
-import { RivalItem } from '../model/rivals-api.interface';
+import { RivalItem, RivalsApiResponse } from '../model/rivals-api.interface';
+import { UiVisualsService } from 'src/app/core/services/ui-visuals.service';
 
 @Injectable({ providedIn: 'root' })
 export class RivalsService extends BaseApiService {
 
-    getRivals(): Observable<RivalItem[]> {
+  private readonly uiVisualsService = inject(UiVisualsService)
 
-    return this.get<RivalItem[]>('/my-team/rivals').pipe(
-      map((response) => response.data)
+  getRivals(): Observable<RivalsApiResponse> {
 
+    return this.get<RivalsApiResponse>('/my-team/rivals').pipe(
+      map((response) => response.data),
+      map((payload) => ({
+        ...payload,
+        rivals: payload.rivals.map((rival) => ({
+          ...rival,
+
+          flag: this.uiVisualsService.getTeamFlag(rival.id),
+        }
+        )),
+      }
+      ))
     )
   }
 }

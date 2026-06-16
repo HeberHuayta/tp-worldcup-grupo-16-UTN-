@@ -4,3 +4,11 @@
   height: 100vh;
   min-height: 0;
 }
+
+:root {
+    --ecu-yellow: #FFD100;
+    --ecu-blue: #0072CE;
+    --ecu-red: #EF3340;
+    --team-primary:#EF3340;   /* main brand color            */
+    --team-secondary:#FFD100;
+}

@@ -8,17 +8,43 @@ import { RivalsService } from './service/rivals.service';
   templateUrl: './rivals.component.html',
   styleUrls: ['./rivals.component.css'],
 })
+
 export class RivalsPageComponent implements OnInit {
 
   public rivals: RivalItem[] = []
+  public totalRivals = 0
+  public loading = false
+  public errorMessage = ""
 
   constructor(private readonly rivalsService : RivalsService) {}
 
   ngOnInit(): void {
     
-    this.rivalsService.getRivals().subscribe((rivals) => {
-     
-      this.rivals = rivals
-    })
+    this.loadRivals()
+  }
+
+  private loadRivals(): void {
+
+    this.loading = true
+    this.errorMessage = ""
+
+    this.rivalsService.getRivals().subscribe({
+
+      next: (response) => {
+
+        this.rivals = response.rivals
+        this.totalRivals = response.totalRivals
+        this.loading = false
+      },
+
+      error: () => {
+
+        this.rivals = []
+        this.totalRivals = 0
+        this.errorMessage = "No se pudieron cargar los rivales históricos"
+        this.loading = false
+      }
+    }
+    )
   }
 }
