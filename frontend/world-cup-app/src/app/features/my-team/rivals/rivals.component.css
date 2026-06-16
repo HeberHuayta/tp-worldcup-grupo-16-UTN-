@@ -1,0 +1,79 @@
+.rivals-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 30px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rival-card {
+  position: relative;
+  height: 100%;
+  padding: 22px 18px 18px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
+  transition: transform 0.5s ease;
+}
+
+.rival-card:hover {
+  transform: scale(1.03);
+}
+
+.rival-card h3 {
+  margin: 0;
+  padding-bottom: 12px;
+  font-size: 1.1rem;
+  color: var(--team-secondary);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.rival-info {
+  padding-top: 4px;
+  transition: opacity 0.3s ease;
+}
+
+.rival-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--ecu-yellow);
+  background: linear-gradient(
+    to bottom,
+    var(--ecu-yellow) 0 50%,
+    var(--ecu-blue) 50% 75%,
+    var(--ecu-red) 75% 100%
+  );
+}
+
+.rival-card:hover h3,
+.rival-card:hover p,
+.rival-card:hover strong {
+  color: var(--text-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.rival-card h3,
+.rival-card p {
+  position: relative;
+  z-index: 1;
+}
+
+.rival-card:hover h3,
+.rival-card:hover p {
+  color: #111827;
+}
+
+.rival-card:hover strong {
+  color: #111827;
+}
+
+.rival-card p {
+  margin: 20px 0;
+  color: var(--text-primary);
+}
+
+.rival-card strong {
+  color: var(--team-secondary);
+  font-weight: 700;
+}
